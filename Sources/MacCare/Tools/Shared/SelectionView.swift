@@ -11,6 +11,8 @@ class SelectionView: NSView {
     /// The user started working on this screen.
     var onBecameActive: () -> Void = {}
 
+    private var toolbar: NSView?
+
     init(size: CGSize) {
         model = SelectionModel(bounds: CGRect(origin: .zero, size: size))
         super.init(frame: CGRect(origin: .zero, size: size))
@@ -26,6 +28,48 @@ class SelectionView: NSView {
     func selectionDidChange() {
         needsDisplay = true
         window?.invalidateCursorRects(for: self)
+        layoutToolbar()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { layoutToolbar() }
+    }
+
+    // MARK: - Toolbar
+
+    /// For subclasses: buttons shown next to the selection.
+    func makeToolbar() -> NSView? { nil }
+    var showsToolbarWithoutSelection: Bool { false }
+
+    private func layoutToolbar() {
+        guard !model.isDragging, model.rect != nil || showsToolbarWithoutSelection else {
+            toolbar?.isHidden = true
+            return
+        }
+        if toolbar == nil, let view = makeToolbar() {
+            addSubview(view)
+            toolbar = view
+        }
+        guard let toolbar else { return }
+        toolbar.isHidden = false
+        let size = toolbar.fittingSize
+        toolbar.frame = CGRect(origin: toolbarOrigin(size), size: size)
+    }
+
+    private func toolbarOrigin(_ size: CGSize) -> CGPoint {
+        guard let rect = model.rect else { return CGPoint(x: bounds.midX - size.width / 2, y: bounds.midY + 24) }
+        let x = min(max(rect.maxX - size.width, 8), bounds.width - size.width - 8)
+        // Below the selection, else above it, else inside at the bottom, clear of the Dock.
+        let y = if rect.maxY + size.height + 16 <= bounds.height { rect.maxY + 8 }
+        else if rect.minY - size.height - 36 >= 0 { rect.minY - size.height - 36 }
+        else { max(rect.minY + 8, rect.maxY - size.height - bottomInset - 12) }
+        return CGPoint(x: x, y: y)
+    }
+
+    private var bottomInset: CGFloat {
+        guard let screen = window?.screen else { return 0 }
+        return screen.visibleFrame.minY - screen.frame.minY
     }
 
     // MARK: - Drawing
@@ -134,21 +178,5 @@ class SelectionView: NSView {
         onBecameActive()
         model.selectAll()
         return true
-    }
-}
-
-private extension SelectionModel.Handle {
-    var cursor: NSCursor {
-        let position: NSCursor.FrameResizePosition = switch self {
-        case .topLeft: .topLeft
-        case .top: .top
-        case .topRight: .topRight
-        case .right: .right
-        case .bottomRight: .bottomRight
-        case .bottom: .bottom
-        case .bottomLeft: .bottomLeft
-        case .left: .left
-        }
-        return .frameResize(position: position, directions: .all)
     }
 }

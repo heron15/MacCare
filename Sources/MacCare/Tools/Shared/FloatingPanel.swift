@@ -9,11 +9,17 @@ final class FloatingPanel: NSPanel {
     var onEscape: (() -> Void)?
     var onResignKey: (() -> Void)?
 
-    init(size: CGSize, isMovable: Bool = true) {
+    private let minimumSize: CGSize?
+    private var framePreference: Preference<CGRect?>?
+
+    /// With a `minimumSize` the user can resize the panel by its edges.
+    init(size: CGSize, minimumSize: CGSize? = nil, isMovable: Bool = true) {
+        self.minimumSize = minimumSize
         super.init(
             contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
             backing: .buffered, defer: false
         )
+        NotificationCenter.default.addObserver(self, selector: #selector(didMove), name: NSWindow.didMoveNotification, object: self)
         level = .floating
         isFloatingPanel = true
         hidesOnDeactivate = false
@@ -41,17 +47,54 @@ final class FloatingPanel: NSPanel {
     }
 
     func setContent(_ view: some View) {
-        contentView = NSHostingView(rootView: view)
+        let hosting = NSHostingView(rootView: view)
+        contentView = hosting
+        guard let minimumSize else { return }
+        // The window decides the size, not the content.
+        hosting.sizingOptions = []
+        let handles = PanelResizeView(minimumSize: minimumSize)
+        handles.frame = hosting.bounds
+        handles.autoresizingMask = [.width, .height]
+        hosting.addSubview(handles)
     }
+
+    /// Opens where the user last left the panel, or next to the pointer the first time.
+    /// From then on every move and resize is saved under `key`.
+    func rememberFrame(key: String) {
+        // AppKit's own frame autosave shifts panels when several screens are connected.
+        let preference = Preference<CGRect?>(key: key, defaultValue: nil)
+        if let saved = preference.load(), let screen = NSScreen.screens.first(where: { $0.visibleFrame.intersects(saved) }) {
+            let size = minimumSize.map { CGSize(width: max(saved.width, $0.width), height: max(saved.height, $0.height)) } ?? frame.size
+            setFrame(CGRect(origin: saved.origin, size: size), display: false)
+            keepInside(screen.visibleFrame)
+        } else {
+            moveNearPointer()
+        }
+        framePreference = preference
+    }
+
+    override func setFrame(_ frameRect: NSRect, display flag: Bool) {
+        super.setFrame(frameRect, display: flag)
+        framePreference?.save(frame)
+    }
+
+    /// Dragging moves the window without calling `setFrame`.
+    @objc private func didMove() { framePreference?.save(frame) }
 
     /// Places the panel next to the pointer, fully inside that screen.
     func moveNearPointer() {
         let pointer = NSEvent.mouseLocation
-        let screen = NSScreen.underPointer.visibleFrame
-        var origin = CGPoint(x: pointer.x + 12, y: pointer.y - frame.height - 12)
-        origin.x = min(max(origin.x, screen.minX + 8), screen.maxX - frame.width - 8)
-        origin.y = min(max(origin.y, screen.minY + 8), screen.maxY - frame.height - 8)
-        setFrameOrigin(origin)
+        setFrameOrigin(CGPoint(x: pointer.x + 12, y: pointer.y - frame.height - 12))
+        keepInside(NSScreen.underPointer.visibleFrame.insetBy(dx: 8, dy: 8))
+    }
+
+    private func keepInside(_ area: CGRect) {
+        let size = CGSize(width: min(frame.width, area.width), height: min(frame.height, area.height))
+        let origin = CGPoint(
+            x: min(max(frame.minX, area.minX), area.maxX - size.width),
+            y: min(max(frame.minY, area.minY), area.maxY - size.height)
+        )
+        setFrame(CGRect(origin: origin, size: size), display: false)
     }
 }
 
@@ -67,13 +110,5 @@ extension NSScreen {
     /// Converts a rectangle measured from this screen's top left to AppKit's global coordinates.
     func globalRect(fromTopLeft rect: CGRect) -> CGRect {
         CGRect(x: frame.minX + rect.minX, y: frame.maxY - rect.maxY, width: rect.width, height: rect.height)
-    }
-}
-
-extension View {
-    /// Shared look of all floating panels.
-    func panelBackground() -> some View {
-        background(.regularMaterial, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.separator) }
     }
 }

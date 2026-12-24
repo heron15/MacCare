@@ -1,9 +1,14 @@
 import Charts
 import SwiftUI
 
-/// Usage over the last five minutes. Hovering shows the exact value.
+/// Current usage with the last five minutes below it. Hovering shows the exact value.
 struct UsageChart: View {
     let title: String
+    let symbol: String
+    let current: String
+    var detail: String?
+    let note: String
+    let status: Status
     let points: [UsagePoint]
     let value: KeyPath<UsagePoint, Double>
 
@@ -12,10 +17,18 @@ struct UsageChart: View {
     var body: some View {
         Card {
             HStack {
-                Text(title).font(.headline)
+                Label(title, systemImage: symbol).font(.subheadline).foregroundStyle(.secondary)
                 Spacer()
-                Text(caption).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                StatusLabel(text: note, status: status)
             }
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
+                Text(current).font(.title.weight(.semibold))
+                if let detail { Text(detail).font(.callout).foregroundStyle(.secondary) }
+                Spacer(minLength: Spacing.small)
+                Text(caption).font(.caption).foregroundStyle(.secondary)
+            }
+            .monospacedDigit()
+            .lineLimit(1)
             if points.count < 2 {
                 Text("Collecting data…")
                     .font(.callout)

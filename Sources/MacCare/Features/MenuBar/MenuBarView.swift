@@ -46,7 +46,7 @@ struct MenuBarView: View {
             Divider()
             VStack(alignment: .leading, spacing: Spacing.small) {
                 Text("Using the most CPU").font(.caption).foregroundStyle(.secondary)
-                ForEach(monitor.topGroups.prefix(4)) { group in
+                ForEach(monitor.topGroups(4)) { group in
                     Button { openMainWindow { router.showProcess(group.id) } } label: { row(group) }
                         .buttonStyle(.plain)
                 }

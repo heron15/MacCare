@@ -40,8 +40,10 @@ extension View {
             .environment(environment.tools.tools)
             .environment(environment.tools.clipboard)
             .environment(environment.tools.screenshots)
+            .environment(environment.tools.texts)
             .environment(environment.tools.recorder)
             .environment(environment.tools.colors)
             .environment(environment.tools.shelf)
+            .environment(environment.tools.network)
     }
 }

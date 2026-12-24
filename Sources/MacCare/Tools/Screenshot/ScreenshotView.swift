@@ -15,7 +15,6 @@ final class ScreenshotView: SelectionView, NSTextFieldDelegate {
     private var current: Annotation?
     private var dragStart = CGPoint.zero
     private var textField: NSTextField?
-    private var toolbar: NSHostingView<ScreenshotToolbar>?
 
     init(image: CGImage, size: CGSize) {
         self.image = image
@@ -172,28 +171,8 @@ final class ScreenshotView: SelectionView, NSTextFieldDelegate {
 
     // MARK: - Toolbar
 
-    override func selectionDidChange() {
-        super.selectionDidChange()
-        guard let rect = model.rect, !model.isDragging else {
-            toolbar?.isHidden = true
-            return
-        }
-        let toolbar = self.toolbar ?? makeToolbar()
-        toolbar.isHidden = false
-        let size = toolbar.fittingSize
-        let x = min(max(rect.maxX - size.width, 8), bounds.width - size.width - 8)
-        // Below the selection, else above it, else inside at the bottom.
-        let y = if rect.maxY + size.height + 16 <= bounds.height { rect.maxY + 8 }
-        else if rect.minY - size.height - 36 >= 0 { rect.minY - size.height - 36 }
-        else { rect.maxY - size.height - 12 }
-        toolbar.frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
-    }
-
-    private func makeToolbar() -> NSHostingView<ScreenshotToolbar> {
-        let view = NSHostingView(rootView: ScreenshotToolbar(editor: editor) { [weak self] in self?.onCommand($0) })
-        addSubview(view)
-        toolbar = view
-        return view
+    override func makeToolbar() -> NSView {
+        NSHostingView(rootView: ScreenshotToolbar(editor: editor) { [weak self] in self?.onCommand($0) })
     }
 }
 

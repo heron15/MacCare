@@ -1,76 +1,76 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="MacCare icon">
+
 # MacCare
 
-A native macOS app that shows what your Mac is doing, frees storage safely, and brings everyday tools together in the menu bar.
+**See what your Mac is doing, free up storage safely, and keep everyday tools one shortcut away.**
 
-- **Overview**: CPU, memory, storage, heat and battery, plus what uses the most CPU.
-- **Processes**: apps, developer servers, background programs and macOS services, with a plain explanation of each. Dev servers show their project and port.
-- **Storage**: caches, build output, `node_modules`, logs and Trash. Nothing is deleted without your confirmation.
-- **Docker**: opens Docker if needed, shows what it stores, and cleans build cache and unused images.
+Free and open source. A native Mac app with no account, no ads and no tracking.
+
+### [Download for Mac](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg)
+
+macOS 15 or later · Apple silicon (M1 or newer) · [All versions](https://github.com/heron15/MacCare/releases) · [What's new](CHANGELOG.md)
+
+<img src="docs/images/overview.png" width="820" alt="Overview with CPU, memory, storage, heat and battery">
+
+</div>
+
+## Look after your Mac
+
+- **Overview**: CPU, memory, storage, heat and battery at a glance, with one plain sentence on how your Mac is doing.
+- **Processes**: apps, developer servers, background programs and macOS services, each with a plain explanation. Developer servers show their project and port, and can be stopped from here.
+- **Storage**: finds caches, build output, `node_modules`, logs and Trash, and says what is safe to remove. Nothing is deleted without your confirmation.
+- **Docker**: shows what Docker stores and cleans build cache and unused images.
 - **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy.
 
-**Tools** can be turned on and off one by one, and each has its own shortcut:
+## Everyday tools
+
+Turn each tool on or off, and change its shortcut, inside the app.
 
 | Tool | Default shortcut | What it does |
 |---|---|---|
-| Clipboard (off until you turn it on) | ⌃⌥V | History of text, images and files, with search and pinning |
-| Screenshot | ⌃⌥S area, ⌃⌥F screen | Select, draw, hide details, copy or save |
-| Screen Recorder | ⌃⌥R | Screen or area, microphone with noise reduction, computer sound, camera |
-| Color Picker | ⌃⌥C | HEX, RGB, HSL, HSB, Flutter and SwiftUI codes |
+| Clipboard | ⌃⌥V | History of copied text, images and files, with search and pinning. Off until you turn it on |
+| Screenshot | ⌃⌥S area, ⌃⌥F screen | Select, draw, hide details, then copy or save |
+| Copy Text | ⌃⌥T | Select any area to copy the text in it, also from pictures and videos. Reads English and Bangla |
+| Screen Recorder | ⌃⌥R | Record a screen or an area with microphone, noise reduction, computer sound and camera |
+| Color Picker | ⌃⌥C | Pick any color and copy it as HEX, RGB, HSL, HSB, Flutter or SwiftUI code |
 | File Shelf | ⌃⌥D | Park files, then drag them out to move or copy |
+| Network Speed | – | Download and upload speed in the menu bar, today's total and the busiest apps. Off until you turn it on |
+
+### Copy Text
+
+Press ⌃⌥T and drag over the text. It is on your clipboard when you let go, and you can correct it before pasting.
+
+<img src="docs/images/copy-text.png" width="600" alt="Selecting three lines of Bangla text on the screen">
+
+Small text, handwriting and decorative fonts are less reliable, so check names and numbers.
 
 ## Install
 
-**[Download the latest MacCare.dmg](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg)**
-
-Needs macOS 15 or later on a Mac with Apple silicon (M1 or newer).
-
-1. Open the DMG and drag MacCare to Applications.
+1. [Download MacCare.dmg](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg), open it and drag MacCare to Applications.
 2. Open MacCare. macOS blocks it the first time, because the app is not notarized by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway** next to MacCare.
 
-After an update, macOS may ask for permissions such as Screen Recording again. If one is on but does not work, remove MacCare from that list and add it again.
+**Update:** MacCare does not update itself. Download the new version and replace the old one in Applications. macOS may then ask for permissions such as Screen Recording again. If one is on but does not work, remove MacCare from that list and add it again.
 
-## Develop
+**Remove:** quit MacCare and move it to the Trash. The clipboard history is in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep it.
 
-Needs Xcode 16 or later. There are no third-party dependencies.
+## Privacy
 
-```bash
-open Package.swift      # open in Xcode
-swift test              # run the tests
-scripts/build-app.sh    # create dist/MacCare.app
-scripts/make-dmg.sh     # create the installer, dist/MacCare-<version>.dmg
-scripts/release.sh      # publish the current version on GitHub
-scripts/make-icon.sh    # redraw the app icon after changing LogoMark.swift
-```
+- Everything happens on your Mac. MacCare has no server, no account and no analytics.
+- Clipboard history is off until you turn it on. What password managers mark as secret is never read.
+- Copy Text reads the picture in memory. It is never saved or sent.
 
-Notifications and “Open at login” only work in the built app, not with `swift run`.
+## Permissions
 
-## Structure
+macOS asks for each one the first time it is needed:
 
-```
-Sources/
-  MacCareCore/        Logic without UI
-    System/           CPU, memory, disk, battery and heat readings
-    Processes/        Listing, grouping, protection and stopping
-    Cleanup/          Rules, scanning, deletion checks and removal
-    Docker/           Docker usage and cleanup, through its command line tool
-    Clipboard/        History database (SQLite)
-    Capture/          Screenshots, selection and drawing
-    Recording/        Screen recording, sound mixing and noise reduction
-    Color/, Files/, Shortcuts/
-    Support/          Small shared helpers
-  MacCare/            SwiftUI app
-    App/              Entry point, dependency setup, navigation
-    Stores/           Observable state, one store per concern
-    Services/         Notifications and System Settings links
-    DesignSystem/     Shared components, formatting, wording
-    Features/         One folder per screen
-    Tools/            One folder per tool, plus shared panels, shortcuts and permissions
-Tests/MacCareCoreTests/
-```
-
-Data flows one way: core services → stores → views. Views call store methods and never touch the system directly.
-`AppEnvironment` creates all stores and is the only place that connects them.
+| Permission | Used for |
+|---|---|
+| Screen Recording | Screenshots, screen recording and Copy Text |
+| Accessibility | Pasting directly from the clipboard history. Without it, the item is only copied |
+| Microphone, Camera | Voice and camera in recordings |
 
 ## Safety rules
 
@@ -90,17 +90,56 @@ Data flows one way: core services → stores → views. Views call store methods
 - Stored in `~/Library/Application Support/MacCare/clipboard.sqlite`, readable only by you. It is not encrypted by the app; FileVault protects it.
 - Copies that a password manager marks as secret are never read. Deleted entries are overwritten in the file.
 
-## Permissions
+## Build it yourself
 
-macOS asks for each one the first time it is needed:
+Needs Xcode 16 or later. The Swift code has no third-party dependencies.
 
-| Permission | Used for |
-|---|---|
-| Screen Recording | Screenshots and screen recording |
-| Accessibility | Pasting directly from the clipboard history. Without it, the item is only copied |
-| Microphone, Camera | Voice and camera in recordings |
+Building the app also needs `cmake` (`brew install cmake`, or the one from the Android SDK). `scripts/build-ocr.sh` uses it once to build the Bangla text reader from [Tesseract](https://github.com/tesseract-ocr/tesseract) and [Leptonica](https://github.com/DanBloomberg/leptonica), downloaded at fixed versions and checked. With `swift run`, Copy Text reads English only.
+
+```bash
+open Package.swift      # open in Xcode
+swift test              # run the tests
+scripts/build-app.sh    # create dist/MacCare.app
+scripts/make-dmg.sh     # create the installer, dist/MacCare-<version>.dmg
+scripts/release.sh      # publish the current version on GitHub
+scripts/make-icon.sh    # redraw the app icon after changing LogoMark.swift
+```
+
+The tests for Bangla text run once `scripts/build-ocr.sh` has been used.
+
+Notifications and “Open at login” only work in the built app, not with `swift run`.
 
 `scripts/build-app.sh` signs with your Apple Development certificate when there is one, so macOS keeps these permissions after a rebuild.
+
+## Structure
+
+```
+Sources/
+  MacCareCore/        Logic without UI
+    System/           CPU, memory, disk, battery and heat readings
+    Processes/        Listing, grouping, protection and stopping
+    Cleanup/          Rules, scanning, deletion checks and removal
+    Docker/           Docker usage and cleanup, through its command line tool
+    Clipboard/        History database (SQLite)
+    Capture/          Screenshots, selection and drawing
+    Text/             Reading text: macOS finds lines and reads English, BanglaReader reads Bangla
+    Recording/        Screen recording, sound mixing and noise reduction
+    Network/          Speed from the kernel's byte counters, and use per app
+    Color/, Files/, Shortcuts/
+    Support/          Small shared helpers
+  MacCare/            SwiftUI app
+    App/              Entry point, dependency setup, navigation
+    Stores/           Observable state, one store per concern
+    Services/         Notifications and System Settings links
+    DesignSystem/     Shared components, formatting, wording
+    Features/         One folder per screen
+    Tools/            One folder per tool, plus shared panels, shortcuts and permissions
+Helpers/BanglaReader/ Small program that reads Bangla, run by the app only while it is needed
+Tests/MacCareCoreTests/
+```
+
+Data flows one way: core services → stores → views. Views call store methods and never touch the system directly.
+`AppEnvironment` creates all stores and is the only place that connects them.
 
 ## Add a tool
 
@@ -112,6 +151,10 @@ macOS asks for each one the first time it is needed:
 
 Add a `CleanupRule` to `CleanupCatalog.swift`. Its `guide` is shown behind the info button and must say what happens, what to reinstall and the risk. Use `.safe` only for data that is recreated automatically.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Please [open an issue](https://github.com/heron15/MacCare/issues) first for larger changes, and run `swift test` before sending a pull request. For a bug, add your macOS version, your Mac model and the steps that lead to it.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The app includes Tesseract and its Bangla model (Apache 2.0) and Leptonica (BSD 2-Clause). Their licenses are in the app, in `Contents/Resources/BanglaReader`.

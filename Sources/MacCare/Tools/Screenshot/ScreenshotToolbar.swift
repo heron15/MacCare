@@ -32,13 +32,15 @@ struct ScreenshotToolbar: View {
             commandButton("Redo (⇧⌘Z)", symbol: "arrow.uturn.forward") { editor.document.redo() }.disabled(!editor.document.canRedo)
             divider
             commandButton("Cancel (esc)", symbol: "xmark") { onCommand(.cancel) }
-            commandButton("Save (⌘S)", symbol: "square.and.arrow.down") { onCommand(.save) }
-            commandButton("Copy (⌘C)", symbol: "doc.on.doc") { onCommand(.copy) }
+            Group {
+                Button("Save", systemImage: "square.and.arrow.down") { onCommand(.save) }.buttonStyle(.bordered).help("Save (⌘S)")
+                Button("Copy", systemImage: "doc.on.doc") { onCommand(.copy) }.buttonStyle(.borderedProminent).help("Copy (⌘C or return)")
+            }
+            .labelStyle(.titleAndIcon)
         }
         .buttonStyle(.plain)
         .padding(6)
-        .background(.regularMaterial, in: .rect(cornerRadius: 9))
-        .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(.separator) }
+        .panelBackground()
         .fixedSize()
     }
 

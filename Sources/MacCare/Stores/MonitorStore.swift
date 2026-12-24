@@ -35,8 +35,8 @@ final class MonitorStore {
         self.onHighUsage = onHighUsage
     }
 
-    var topGroups: [ProcessGroup] {
-        Array(groups.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(6))
+    func topGroups(_ count: Int) -> [ProcessGroup] {
+        Array(groups.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(count))
     }
 
     func start() {

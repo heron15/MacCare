@@ -27,7 +27,7 @@ final class RecorderStore {
     @ObservationIgnored private var setupPanel: FloatingPanel?
     @ObservationIgnored private var controlPanel: FloatingPanel?
     @ObservationIgnored private var areaFrame: FloatingPanel?
-    @ObservationIgnored private var areaSession: OverlaySession<SelectionView>?
+    @ObservationIgnored private var areaSession: OverlaySession<AreaPickerView>?
     @ObservationIgnored private var preparation: Task<Void, Never>?
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var runningSince: Date?
@@ -72,7 +72,7 @@ final class RecorderStore {
     func chooseArea() {
         guard areaSession == nil else { return }
         closeSetup()
-        let session = OverlaySession<SelectionView>()
+        let session = OverlaySession<AreaPickerView>()
         session.open { screen in
             let view = AreaPickerView(size: screen.frame.size)
             if screen.displayID == options.displayID, let area = options.visibleArea {
@@ -82,19 +82,23 @@ final class RecorderStore {
             view.onConfirm = { [weak self, weak view] in
                 if let rect = view?.model.rect { self?.finishArea(rect, on: screen) }
             }
+            view.onRecord = { [weak self, weak view] in
+                if let rect = view?.model.rect { self?.finishArea(rect, on: screen, records: true) }
+            }
             return (view, nil)
         }
         areaSession = session
     }
 
-    private func finishArea(_ area: CGRect?, on screen: NSScreen) {
+    private func finishArea(_ area: CGRect?, on screen: NSScreen, records: Bool = false) {
         areaSession?.close()
         areaSession = nil
         if let area {
             options.displayID = screen.displayID
-            options.area = area
+            // The whole screen is stored as no area, so it still fits after a resolution change.
+            options.area = area.size == screen.frame.size ? nil : area
         }
-        openSetup()
+        if records { start() } else { openSetup() }
     }
 
     // MARK: - Recording
@@ -247,8 +251,4 @@ final class RecorderStore {
         panel.orderFrontRegardless()
         areaFrame = panel
     }
-}
-
-private final class AreaPickerView: SelectionView {
-    override var hint: String { "Drag to select the area to record. Press Return when done, Esc to cancel." }
 }

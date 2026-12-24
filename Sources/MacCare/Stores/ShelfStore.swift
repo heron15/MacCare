@@ -10,6 +10,8 @@ final class ShelfStore {
     private static let filesPreference = Preference(key: "shelf.files", defaultValue: [String]())
     private static let modePreference = Preference(key: "shelf.mode", defaultValue: TransferMode.move)
 
+    static let panelSize = CGSize(width: 280, height: 340)
+
     private(set) var files: [URL]
     private(set) var isTransferring = false
     var mode: TransferMode { didSet { Self.modePreference.save(mode) } }
@@ -65,10 +67,10 @@ final class ShelfStore {
     private func openPanel() {
         // Files may have been moved or deleted since the shelf was last open.
         remove(files.filter { !FileManager.default.fileExists(atPath: $0.path) })
-        let panel = FloatingPanel(size: CGSize(width: 280, height: 340))
+        let panel = FloatingPanel(size: Self.panelSize)
         panel.setContent(ShelfView().environment(self))
         panel.onEscape = { [weak self] in self?.closePanel() }
-        panel.moveNearPointer()
+        panel.rememberFrame(key: "shelf.frame")
         panel.orderFrontRegardless()
         self.panel = panel
     }

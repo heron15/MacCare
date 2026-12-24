@@ -9,9 +9,7 @@ struct ShelfView: View {
     var body: some View {
         @Bindable var shelf = shelf
         VStack(spacing: 0) {
-            HStack {
-                Text("File Shelf").font(.headline)
-                Spacer()
+            PanelHeader(title: "File Shelf", onClose: shelf.closePanel) {
                 Picker("When dragged out", selection: $shelf.mode) {
                     Text("Move").tag(TransferMode.move)
                     Text("Copy").tag(TransferMode.copy)
@@ -19,13 +17,11 @@ struct ShelfView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                Button("Close", systemImage: "xmark") { shelf.closePanel() }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
-            .padding(Spacing.medium)
             Divider()
             if shelf.files.isEmpty { emptyState } else { files }
         }
-        .frame(width: 280, height: 340)
+        .frame(width: ShelfStore.panelSize.width, height: ShelfStore.panelSize.height)
         .panelBackground()
         .overlay {
             if isTargeted { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3) }
@@ -40,6 +36,10 @@ struct ShelfView: View {
         ContentUnavailableView(
             "Drop files here", systemImage: "tray.and.arrow.down", description: Text("Then open the target folder and drag them out.")
         )
+        .allowsHitTesting(false)
+        // Fills the panel, so the header stays at the top.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .movesPanel()
     }
 
     private var files: some View {

@@ -79,6 +79,17 @@ struct FileTransferTests {
 }
 
 struct SelectionModelTests {
+    @Test func resizingKeepsTheOppositeEdge() {
+        let rect = CGRect(x: 100, y: 100, width: 300, height: 200)
+        let minimum = CGSize(width: 80, height: 60)
+        let offset = CGSize(width: 40, height: 30)
+        #expect(SelectionModel.Handle.bottomRight.resize(rect, by: offset, minimumSize: minimum) == CGRect(x: 100, y: 100, width: 340, height: 230))
+        #expect(SelectionModel.Handle.topLeft.resize(rect, by: offset, minimumSize: minimum) == CGRect(x: 140, y: 130, width: 260, height: 170))
+        #expect(SelectionModel.Handle.right.resize(rect, by: offset, minimumSize: minimum) == CGRect(x: 100, y: 100, width: 340, height: 200))
+        let tooSmall = CGSize(width: 1000, height: 1000)
+        #expect(SelectionModel.Handle.topLeft.resize(rect, by: tooSmall, minimumSize: minimum) == CGRect(x: 320, y: 240, width: 80, height: 60))
+    }
+
     private func drag(_ model: inout SelectionModel, _ from: CGPoint, _ to: CGPoint) {
         model.beginDrag(at: from)
         model.drag(to: to)

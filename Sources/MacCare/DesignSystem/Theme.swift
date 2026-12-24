@@ -7,8 +7,10 @@ enum Spacing {
 }
 
 /// A state shown with colour, icon and words, never colour alone.
-enum Status {
+enum Status: Int, Comparable {
     case good, warning, serious, critical
+
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 
     var color: Color {
         switch self {

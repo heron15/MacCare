@@ -27,11 +27,7 @@ final class ScreenshotStore {
     /// Freezes all screens and lets the user select, draw, copy and save.
     func capture(_ mode: Mode) async {
         guard session == nil, !isCapturing else { return }
-        guard Permission.screenRecording.isGranted else {
-            ScreenCapturer.requestPermission()
-            ToolAlert.show("MacCare cannot see the screen yet", Permission.screenRecording.explanation, permission: .screenRecording)
-            return
-        }
+        guard ToolAlert.canSeeScreen() else { return }
         isCapturing = true
         defer { isCapturing = false }
         do {

@@ -79,6 +79,14 @@ struct PermissionNotice: View {
 /// Alerts for tools that may run while no MacCare window is open.
 @MainActor
 enum ToolAlert {
+    /// Asks for the permission when it is missing.
+    static func canSeeScreen() -> Bool {
+        if Permission.screenRecording.isGranted { return true }
+        ScreenCapturer.requestPermission()
+        show("MacCare cannot see the screen yet", Permission.screenRecording.explanation, permission: .screenRecording)
+        return false
+    }
+
     static func show(_ title: String, _ detail: String, permission: Permission? = nil) {
         let alert = NSAlert()
         alert.messageText = title

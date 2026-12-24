@@ -16,23 +16,27 @@ struct ToolPage: View {
                 .toggleStyle(.switch)
                 ForEach(tool.permissions, id: \.self) { PermissionNotice(permission: $0) }
             }
-            Section("Shortcuts") {
-                ForEach(tool.actions) { action in
-                    LabeledContent(action.title) {
-                        HStack {
-                            ShortcutField(action: action)
-                            Button("Open") { tools.perform(action) }
+            if !tool.actions.isEmpty {
+                Section("Shortcuts") {
+                    ForEach(tool.actions) { action in
+                        LabeledContent(action.title) {
+                            HStack {
+                                ShortcutField(action: action)
+                                Button("Open") { tools.perform(action) }
+                            }
                         }
                     }
                 }
+                .disabled(!tools.enabled.contains(tool))
             }
-            .disabled(!tools.enabled.contains(tool))
             switch tool {
             case .clipboard: ClipboardSettingsSections()
             case .screenshot: ScreenshotSettingsSection()
+            case .textCapture: TextCaptureSettingsSection()
             case .recorder: RecorderOptionsForm()
             case .colorPicker: RecentColorsSection()
             case .shelf: ShelfSettingsSection()
+            case .networkSpeed: NetworkSpeedSections()
             }
         }
         .formStyle(.grouped)
@@ -46,8 +50,8 @@ private extension ToolID {
     var permissions: [Permission] {
         switch self {
         case .clipboard: [.clipboard, .accessibility]
-        case .screenshot, .recorder: [.screenRecording]
-        case .colorPicker, .shelf: []
+        case .screenshot, .textCapture, .recorder: [.screenRecording]
+        case .colorPicker, .shelf, .networkSpeed: []
         }
     }
 }
@@ -60,6 +64,22 @@ private struct ScreenshotSettingsSection: View {
         Section("Files") {
             FolderSetting(title: "Save in", path: $screenshots.settings.folder)
             Toggle("Also save a file when I copy a screenshot", isOn: $screenshots.settings.savesOnCopy)
+        }
+    }
+}
+
+private struct TextCaptureSettingsSection: View {
+    @Environment(TextCaptureStore.self) private var texts
+
+    var body: some View {
+        @Bindable var texts = texts
+        Section {
+            LabeledContent("Languages", value: texts.readsBangla ? "English and Bangla" : "English")
+            Toggle("Keep line breaks", isOn: $texts.settings.keepsLineBreaks)
+        } footer: {
+            Text("Clear text is read almost without mistakes. Very small text, handwriting and decorative fonts are less reliable, so check names and numbers.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 }
@@ -98,6 +118,26 @@ private struct ShelfSettingsSection: View {
             LabeledContent("On the shelf", value: shelf.files.count.formatted())
         } footer: {
             Text("Dragging to another disk copies the file, as Finder always does. Use “Move All to…” on the shelf to move it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct NetworkSpeedSections: View {
+    @Environment(NetworkSpeedStore.self) private var network
+    @Environment(ToolsStore.self) private var tools
+
+    var body: some View {
+        @Bindable var network = network
+        if tools.enabled.contains(.networkSpeed) {
+            Section("Now") { NetworkSpeedSummary() }
+        }
+        Section {
+            NetworkUnitPicker(unit: $network.unit)
+            LabeledContent("Today") { NetworkTotals(total: network.today) }
+        } footer: {
+            Text("Counts everything this Mac sends and receives while Network Speed is on, also inside your home network. 1 MB/s is 8 Mbps.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

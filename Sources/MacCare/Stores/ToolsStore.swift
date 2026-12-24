@@ -12,6 +12,11 @@ final class ToolsStore {
         key: "tools.shortcuts", defaultValue: Dictionary(uniqueKeysWithValues: ToolAction.allCases.map { ($0, $0.defaultShortcut) })
     )
 
+    /// Tools that were already there at the last launch.
+    private static let knownPreference = Preference<Set<ToolID>>(
+        key: "tools.known", defaultValue: [.clipboard, .screenshot, .recorder, .colorPicker, .shelf, .networkSpeed]
+    )
+
     private(set) var enabled: Set<ToolID>
     private(set) var shortcuts: [ToolAction: Shortcut]
     /// Why a shortcut does not work.
@@ -24,6 +29,20 @@ final class ToolsStore {
     init() {
         enabled = Self.enabledPreference.load()
         shortcuts = Self.shortcutPreference.load()
+        addNewTools()
+    }
+
+    /// The saved settings do not mention tools that came with an update, so they get their defaults once.
+    private func addNewTools() {
+        let new = Set(ToolID.allCases).subtracting(Self.knownPreference.load())
+        guard !new.isEmpty else { return }
+        enabled.formUnion(new.filter(\.isOnByDefault))
+        for action in ToolAction.allCases where new.contains(action.tool) && !shortcuts.values.contains(action.defaultShortcut) {
+            shortcuts[action] = action.defaultShortcut
+        }
+        Self.enabledPreference.save(enabled)
+        Self.shortcutPreference.save(shortcuts)
+        Self.knownPreference.save(Set(ToolID.allCases))
     }
 
     /// Connects the tools. `onToggle` is called right away for every tool that is on.

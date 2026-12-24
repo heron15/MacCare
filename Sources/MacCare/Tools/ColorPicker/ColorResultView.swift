@@ -7,18 +7,20 @@ struct ColorResultView: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.medium) {
-            HStack(spacing: Spacing.medium) {
-                ColorSwatch(color: color, size: 44)
-                Text(color.hex).font(.title2.weight(.semibold)).textSelection(.enabled)
-                Spacer()
-                Button("Pick another color", systemImage: "eyedropper", action: onPickAgain)
-                Button("Close", systemImage: "xmark", action: onClose)
+        VStack(spacing: 0) {
+            PanelHeader(title: "Color", onClose: onClose)
+            Divider()
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                HStack(spacing: Spacing.medium) {
+                    ColorSwatch(color: color, size: 44)
+                    Text(color.hex).font(.title2.weight(.semibold)).textSelection(.enabled)
+                    Spacer()
+                    Button("Pick Again", systemImage: "eyedropper", action: onPickAgain)
+                }
+                ColorFormatList(color: color)
             }
-            .labelStyle(.iconOnly)
-            ColorFormatList(color: color)
+            .padding(Spacing.medium)
         }
-        .padding(Spacing.medium)
         .frame(width: 320)
         .panelBackground()
     }

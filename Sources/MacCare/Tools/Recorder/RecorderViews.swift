@@ -7,12 +7,8 @@ struct RecorderSetupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Record Screen").font(.headline)
-                Spacer()
-                Button("Close", systemImage: "xmark") { recorder.closeSetup() }.labelStyle(.iconOnly).buttonStyle(.borderless)
-            }
-            .padding([.horizontal, .top], Spacing.large)
+            PanelHeader(title: "Record Screen") { recorder.closeSetup() }
+            Divider()
             Form { RecorderOptionsForm() }
                 .formStyle(.grouped)
                 .scrollContentBackground(.hidden)
@@ -25,6 +21,7 @@ struct RecorderSetupView: View {
             .tint(.red)
             .keyboardShortcut(.defaultAction)
             .padding([.horizontal, .bottom], Spacing.large)
+            .padding(.top, Spacing.small)
         }
         .frame(width: 400)
         .panelBackground()
@@ -135,7 +132,7 @@ struct RecorderControlView: View {
         HStack(spacing: Spacing.medium) {
             switch recorder.phase {
             case let .countingDown(seconds):
-                Text("Recording in \(seconds)…").monospacedDigit()
+                Text("Recording in \(seconds)…").monospacedDigit().allowsHitTesting(false)
                 Button("Cancel") { recorder.cancelCountdown() }
             case .saving, .idle:
                 ProgressView().controlSize(.small)
@@ -143,7 +140,7 @@ struct RecorderControlView: View {
             case .recording, .paused:
                 Image(systemName: recorder.phase == .paused ? "pause.fill" : "record.circle.fill")
                     .foregroundStyle(recorder.phase == .paused ? Color.secondary : .red)
-                Text(Format.clock(recorder.elapsed)).monospacedDigit()
+                Text(Format.clock(recorder.elapsed)).monospacedDigit().allowsHitTesting(false)
                 Button(
                     recorder.phase == .paused ? "Resume" : "Pause",
                     systemImage: recorder.phase == .paused ? "play.fill" : "pause.fill"
@@ -156,6 +153,7 @@ struct RecorderControlView: View {
             }
         }
         .frame(width: 220, height: 44)
+        .movesPanel()
         .panelBackground()
     }
 }

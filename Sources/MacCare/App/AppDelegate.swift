@@ -8,6 +8,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         environment.start()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        environment.tools.network.save()
+    }
+
     /// The menu bar and its tools keep working after the window is closed.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 

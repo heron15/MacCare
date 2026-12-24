@@ -23,7 +23,7 @@ struct ClipboardSettingsSections: View {
         Section {
             ForEach(clipboard.settings.ignoredBundleIDs, id: \.self) { id in
                 HStack {
-                    Text(Self.appName(id))
+                    Text(AppNames.name(of: id))
                     Spacer()
                     Button("Remove", systemImage: "minus.circle") { clipboard.settings.ignoredBundleIDs.removeAll { $0 == id } }
                         .labelStyle(.iconOnly)
@@ -66,9 +66,5 @@ struct ClipboardSettingsSections: View {
         } message: {
             Text("This cannot be undone.")
         }
-    }
-
-    private static func appName(_ bundleID: String) -> String {
-        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)?.deletingPathExtension().lastPathComponent ?? bundleID
     }
 }

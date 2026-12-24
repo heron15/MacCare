@@ -18,6 +18,20 @@ public struct SelectionModel: Sendable, Equatable {
             case .left: CGPoint(x: 0, y: 0.5)
             }
         }
+
+        /// Moves the edges this handle holds. The opposite edges stay in place, also at the minimum size.
+        public func resize(_ rect: CGRect, by offset: CGSize, minimumSize: CGSize) -> CGRect {
+            var result = rect
+            if anchor.x != 0.5 {
+                result.size.width = max(minimumSize.width, rect.width + (anchor.x == 1 ? offset.width : -offset.width))
+                if anchor.x == 0 { result.origin.x = rect.maxX - result.width }
+            }
+            if anchor.y != 0.5 {
+                result.size.height = max(minimumSize.height, rect.height + (anchor.y == 1 ? offset.height : -offset.height))
+                if anchor.y == 0 { result.origin.y = rect.maxY - result.height }
+            }
+            return result
+        }
     }
 
     public enum Target: Sendable, Equatable {

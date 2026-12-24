@@ -3,6 +3,7 @@
 #
 #   OUTPUT_DIR     where the app is written (default: dist)
 #   SCRATCH_DIR    Swift build folder (default: .build)
+#   OCR_DIR        built Bangla reader (default: .build/ocr, created when missing)
 #   SIGN_IDENTITY  codesign identity. Default: your first Apple Development certificate, or "-"
 #                  (signed for this Mac only) if you have none. With "-", macOS forgets permissions
 #                  such as Screen Recording after every rebuild.
@@ -28,6 +29,14 @@ cp "$binary" "$app/Contents/MacOS/MacCare"
 cp "$root/Resources/Info.plist" "$app/Contents/Info.plist"
 cp "$root/Resources/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
 
+# The program that reads Bangla for Copy Text, with its language model.
+reader="${OCR_DIR:-$root/.build/ocr}"
+OCR_DIR="$reader" "$root/scripts/build-ocr.sh"
+mkdir -p "$app/Contents/Helpers" "$app/Contents/Resources/BanglaReader"
+cp "$reader/BanglaReader" "$app/Contents/Helpers/BanglaReader"
+cp "$reader/ben.traineddata" "$reader"/*-LICENSE.txt "$app/Contents/Resources/BanglaReader/"
+
+codesign --force --options runtime --sign "${identity:--}" "$app/Contents/Helpers/BanglaReader"
 codesign --force --options runtime --entitlements "$root/Resources/MacCare.entitlements" --sign "${identity:--}" "$app"
-codesign --verify --strict "$app"
+codesign --verify --strict --deep "$app"
 echo "Built $app"

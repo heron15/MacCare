@@ -31,12 +31,12 @@ final class ClipboardPanelController {
         store.search = ""
         store.reload()
         selectedID = store.items.first?.id
-        let panel = FloatingPanel(size: CGSize(width: 420, height: 460))
+        let panel = FloatingPanel(size: CGSize(width: 380, height: 460), minimumSize: CGSize(width: 280, height: 260))
         panel.setContent(ClipboardPanelView().environment(store).environment(self))
         panel.onKeyDown = { [weak self] in self?.handle($0) ?? false }
         panel.onEscape = { [weak self] in self?.close() }
         panel.onResignKey = { [weak self] in self?.close() }
-        panel.moveNearPointer()
+        panel.rememberFrame(key: "clipboard.frame")
         self.panel = panel
         panel.makeKeyAndOrderFront(nil)
     }

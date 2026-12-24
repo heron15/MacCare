@@ -7,13 +7,17 @@ final class ToolCoordinator {
     let tools = ToolsStore()
     let clipboard = ClipboardStore()
     let screenshots = ScreenshotStore()
+    let texts = TextCaptureStore()
     let recorder = RecorderStore()
     let colors = ColorPickerStore()
     let shelf = ShelfStore()
+    let network = NetworkSpeedStore()
     private let clipboardPanel: ClipboardPanelController
+    private let networkItem: NetworkStatusItem
 
     init() {
         clipboardPanel = ClipboardPanelController(store: clipboard)
+        networkItem = NetworkStatusItem(store: network)
     }
 
     /// Starts shortcuts and background work. Called once the app is running.
@@ -26,6 +30,7 @@ final class ToolCoordinator {
         case .showClipboard: clipboardPanel.toggle()
         case .captureArea: Task { await screenshots.capture(.area) }
         case .captureScreen: Task { await screenshots.capture(.fullScreen) }
+        case .copyText: Task { await texts.capture() }
         case .toggleRecording: recorder.toggle()
         case .pickColor: colors.pick()
         case .toggleShelf: shelf.togglePanel()
@@ -44,7 +49,11 @@ final class ToolCoordinator {
                 recorder.cancelCountdown()
                 Task { await recorder.stop() }
             }
+        case .textCapture: if isOn { texts.prepareAfterUpdate() } else { texts.stop() }
         case .shelf: if !isOn { shelf.closePanel() }
+        case .networkSpeed:
+            networkItem.setVisible(isOn)
+            network.setMeasuring(isOn)
         case .screenshot, .colorPicker: break
         }
     }
