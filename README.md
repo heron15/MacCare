@@ -19,7 +19,7 @@ macOS 15 or later · Apple silicon (M1 or newer) · [All versions](https://githu
 ## Look after your Mac
 
 - **Overview**: CPU, memory, storage, heat and battery at a glance, with one plain sentence on how your Mac is doing.
-- **Processes**: apps, developer servers, background programs and macOS services, each with a plain explanation. Developer servers show their project and port, and can be stopped from here.
+- **Processes**: apps, developer servers, background programs and macOS services, each with a plain explanation. Developer servers show their project and port. It lists what you can quit, in an order that stays still while the numbers change; locked macOS processes are one filter away.
 - **Storage**: finds caches, build output, `node_modules`, logs and Trash, and says what is safe to remove. Nothing is deleted without your confirmation.
 - **Docker**: shows what Docker stores and cleans build cache and unused images.
 - **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy.

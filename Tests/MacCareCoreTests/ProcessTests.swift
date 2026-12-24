@@ -133,6 +133,58 @@ struct ProcessGrouperTests {
     }
 }
 
+struct ProcessListTests {
+    private let byCPU = [KeyPathComparator(\ProcessGroup.cpuPercent, order: .reverse)]
+
+    /// Names are the pid. Root's processes are locked.
+    private func groups(_ cpu: [pid_t: Double], locked: Set<pid_t> = []) -> [ProcessGroup] {
+        ProcessGrouper(policy: policy, homeDirectory: "/Users/me")
+            .group(cpu.sorted { $0.key < $1.key }.map { record($0, user: locked.contains($0) ? 0 : me, "/opt/tool\($0)", cpu: $1) }, details: [:])
+    }
+
+    private func pids(_ list: ProcessList) -> [pid_t] { list.rows.map(\.root.pid) }
+
+    @Test func rowsStayWhileNumbersChange() {
+        var list = ProcessList()
+        list.sort(groups([1001: 5, 1002: 50, 1003: 20]), filter: ProcessFilter(), by: byCPU)
+        #expect(pids(list) == [1002, 1003, 1001])
+        let next = groups([1001: 90, 1002: 1, 1003: 20])
+        list.update(next, filter: ProcessFilter(), by: byCPU)
+        #expect(pids(list) == [1002, 1003, 1001])
+        #expect(list.rows.map(\.cpuPercent) == [1, 20, 90])
+        list.sort(next, filter: ProcessFilter(), by: byCPU)
+        #expect(pids(list) == [1001, 1003, 1002])
+    }
+
+    @Test func endedRowsLeaveAndNewOnesGoToTheEnd() {
+        var list = ProcessList()
+        list.sort(groups([1001: 5, 1002: 50, 1003: 20]), filter: ProcessFilter(), by: byCPU)
+        list.update(groups([1001: 5, 1002: 50, 1004: 70, 1005: 99]), filter: ProcessFilter(), by: byCPU)
+        #expect(pids(list) == [1002, 1001, 1005, 1004])
+    }
+
+    @Test func firstReadingWithoutCPUDoesNotFixTheOrder() {
+        var list = ProcessList()
+        list.sort(groups([1001: 0, 1002: 0]), filter: ProcessFilter(), by: byCPU)
+        list.update(groups([1001: 1, 1002: 9]), filter: ProcessFilter(), by: byCPU)
+        #expect(pids(list) == [1002, 1001])
+    }
+
+    @Test func lockedOnesAreShownOnRequest() {
+        let all = groups([1001: 5, 1002: 50, 1003: 20], locked: [1002])
+        func shown(_ filter: ProcessFilter) -> [pid_t] {
+            var list = ProcessList()
+            list.sort(all, filter: filter, by: byCPU)
+            return pids(list)
+        }
+        #expect(shown(ProcessFilter()) == [1003, 1001])
+        #expect(shown(ProcessFilter(access: .locked)) == [1002])
+        #expect(shown(ProcessFilter(access: .all)) == [1002, 1003, 1001])
+        #expect(shown(ProcessFilter(access: .all, searchText: "TOOL1003")) == [1003])
+        #expect(shown(ProcessFilter(kind: .app, access: .all)).isEmpty)
+    }
+}
+
 /// Signals are recorded instead of sent, so these tests cannot stop a real process.
 struct ProcessTerminatorTests {
     private final class Signals: @unchecked Sendable {

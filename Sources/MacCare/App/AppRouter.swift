@@ -35,10 +35,4 @@ enum AppSection: Hashable, Identifiable {
 @Observable
 final class AppRouter {
     var section: AppSection = .overview
-    var selectedProcessID: ProcessGroup.ID?
-
-    func showProcess(_ id: ProcessGroup.ID) {
-        selectedProcessID = id
-        section = .processes
-    }
 }

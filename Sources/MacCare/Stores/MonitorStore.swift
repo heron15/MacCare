@@ -35,10 +35,6 @@ final class MonitorStore {
         self.onHighUsage = onHighUsage
     }
 
-    func topGroups(_ count: Int) -> [ProcessGroup] {
-        Array(groups.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(count))
-    }
-
     func start() {
         loop?.cancel()
         let interval: Duration = viewers > 0 ? .seconds(3) : .seconds(10)

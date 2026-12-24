@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6
+
+- Processes shows only what you can quit. Choose **Locked** or **Everything** in the filter to see the rest.
+- Rows in Processes stay in place while the numbers change. **Sort Again** puts them in the current order.
+- The menu bar window no longer lists the busiest processes. They are in Processes.
+
 ## 1.0.5
 
 **New tools**

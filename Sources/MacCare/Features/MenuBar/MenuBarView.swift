@@ -20,7 +20,6 @@ struct MenuBarLabel: View {
 
 struct MenuBarView: View {
     @Environment(MonitorStore.self) private var monitor
-    @Environment(AppRouter.self) private var router
     @Environment(ToolsStore.self) private var tools
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
@@ -44,16 +43,8 @@ struct MenuBarView: View {
                 }
             }
             Divider()
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                Text("Using the most CPU").font(.caption).foregroundStyle(.secondary)
-                ForEach(monitor.topGroups(4)) { group in
-                    Button { openMainWindow { router.showProcess(group.id) } } label: { row(group) }
-                        .buttonStyle(.plain)
-                }
-            }
-            Divider()
             HStack {
-                Button("Open MacCare") { openMainWindow {} }
+                Button("Open MacCare", action: openMainWindow)
                 Spacer()
                 Button("Quit") { NSApp.terminate(nil) }
             }
@@ -78,16 +69,6 @@ struct MenuBarView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ group: ProcessGroup) -> some View {
-        HStack(spacing: Spacing.small) {
-            ProcessIcon(group: group, size: 16)
-            Text(group.name).lineLimit(1)
-            Spacer()
-            Text(Format.cpu(group.cpuPercent)).monospacedDigit().foregroundStyle(.secondary)
-        }
-        .contentShape(.rect)
-    }
-
     private func start(_ action: ToolAction) {
         dismiss()
         Task {
@@ -99,8 +80,7 @@ struct MenuBarView: View {
         }
     }
 
-    private func openMainWindow(_ prepare: () -> Void) {
-        prepare()
+    private func openMainWindow() {
         openWindow(id: WindowID.main)
         NSApp.activate()
     }
