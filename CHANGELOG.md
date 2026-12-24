@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+
+- ⌘Q now closes the window and keeps the menu bar and tools running. Choose **Quit** in the menu bar window to stop MacCare, or change this in Settings.
+
 ## 1.0.7
 
 - New **About** page with the version, project links and the developer.

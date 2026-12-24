@@ -8,6 +8,7 @@ import ServiceManagement
 @Observable
 final class SettingsStore {
     private enum Key {
+        static let staysInMenuBar = "staysInMenuBar"
         static let alertsEnabled = "alertsEnabled"
         static let alertThreshold = "alertThreshold"
         static let alertMinutes = "alertMinutes"
@@ -16,6 +17,8 @@ final class SettingsStore {
 
     @ObservationIgnored private let defaults: UserDefaults
 
+    /// ⌘Q closes the window and leaves the menu bar and tools running.
+    var staysInMenuBar: Bool { didSet { defaults.set(staysInMenuBar, forKey: Key.staysInMenuBar) } }
     var alertsEnabled: Bool { didSet { defaults.set(alertsEnabled, forKey: Key.alertsEnabled) } }
     /// Percent of one core.
     var alertThreshold: Double { didSet { defaults.set(alertThreshold, forKey: Key.alertThreshold) } }
@@ -26,7 +29,8 @@ final class SettingsStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        defaults.register(defaults: [Key.alertsEnabled: true, Key.alertThreshold: 100.0, Key.alertMinutes: 3])
+        defaults.register(defaults: [Key.staysInMenuBar: true, Key.alertsEnabled: true, Key.alertThreshold: 100.0, Key.alertMinutes: 3])
+        staysInMenuBar = defaults.bool(forKey: Key.staysInMenuBar)
         alertsEnabled = defaults.bool(forKey: Key.alertsEnabled)
         alertThreshold = defaults.double(forKey: Key.alertThreshold)
         alertMinutes = defaults.integer(forKey: Key.alertMinutes)

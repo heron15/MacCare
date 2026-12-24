@@ -36,7 +36,10 @@ struct RootView: View {
         }
         .frame(minWidth: 820, minHeight: 520)
         .processActionPrompts()
-        .onAppear { monitor.viewerAppeared() }
+        .onAppear {
+            BackgroundMode.leave()
+            monitor.viewerAppeared()
+        }
         .onDisappear { monitor.viewerDisappeared() }
     }
 

@@ -15,7 +15,10 @@ struct MacCareApp: App {
         }
         .defaultSize(width: 980, height: 640)
         .windowToolbarStyle(.unified)
-        .commands { AboutCommands(router: environment.router) }
+        .commands {
+            AboutCommands(router: environment.router)
+            QuitCommands(settings: environment.settings)
+        }
 
         MenuBarExtra {
             MenuBarView()

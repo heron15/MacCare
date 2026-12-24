@@ -22,7 +22,7 @@ macOS 15 or later · Apple silicon (M1 or newer) · [All versions](https://githu
 - **Processes**: apps, developer servers, background programs and macOS services, each with a plain explanation. Developer servers show their project and port. It lists what you can quit, in an order that stays still while the numbers change; locked macOS processes are one filter away.
 - **Storage**: finds caches, build output, `node_modules`, logs and Trash, and says what is safe to remove. Nothing is deleted without your confirmation.
 - **Docker**: shows what Docker stores and cleans build cache and unused images.
-- **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy.
+- **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy. MacCare stays here after ⌘Q, so your tools and shortcuts keep working. Choose **Quit** in the menu bar window to stop it, or change this in Settings.
 
 ## Everyday tools
 
@@ -54,7 +54,7 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 
 **Update:** MacCare does not update itself. Download the new version and replace the old one in Applications. macOS may then ask for permissions such as Screen Recording again. If one is on but does not work, remove MacCare from that list and add it again.
 
-**Remove:** quit MacCare and move it to the Trash. The clipboard history is in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep it.
+**Remove:** choose **Quit** in the MacCare menu bar window, then move MacCare to the Trash. The clipboard history is in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep it.
 
 ## Privacy
 

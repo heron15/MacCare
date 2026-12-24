@@ -9,8 +9,13 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = settings
         Form {
-            Section("General") {
+            Section {
                 Toggle("Open at login", isOn: Binding(get: { settings.launchAtLogin }, set: settings.setLaunchAtLogin))
+                Toggle("Keep running in the menu bar after ⌘Q", isOn: $settings.staysInMenuBar)
+            } header: {
+                Text("General")
+            } footer: {
+                Text("To stop MacCare completely, choose Quit in its menu bar window.").font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Notify me when something keeps using a lot of CPU", isOn: $settings.alertsEnabled)
@@ -50,7 +55,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 480)
+        .frame(width: 460, height: 540)
         .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
             if case let .success(url) = result { settings.addProjectRoot(url) }
         }
