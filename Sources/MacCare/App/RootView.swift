@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import SwiftUI
 
 struct RootView: View {
@@ -10,6 +12,7 @@ struct RootView: View {
             List(selection: Binding($router.section)) {
                 Section("Mac") { ForEach(AppSection.care, content: row) }
                 Section("Tools") { ForEach(AppSection.tools, content: row) }
+                Section("MacCare") { row(.about) }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack(spacing: Spacing.small) {
@@ -27,6 +30,7 @@ struct RootView: View {
             case .processes: ProcessesView()
             case .storage: StorageView()
             case .docker: DockerView()
+            case .about: AboutView()
             case let .tool(tool): ToolPage(tool: tool)
             }
         }

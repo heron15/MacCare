@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.7
+
+- New **About** page with the version, project links and the developer.
+- MacCare is now licensed under the GNU GPL v3 with additional terms that keep the author's credit. Earlier versions stay under the MIT License.
+
 ## 1.0.6
 
 - Processes shows only what you can quit. Choose **Locked** or **Everything** in the filter to see the rest.

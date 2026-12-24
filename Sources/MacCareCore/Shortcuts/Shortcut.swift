@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 /// A global keyboard shortcut.
 public struct Shortcut: Codable, Hashable, Sendable {
     public struct Modifiers: OptionSet, Codable, Hashable, Sendable {

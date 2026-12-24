@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 /// Answers what a person wants to know before deleting something.
 public struct CleanupGuide: Sendable, Equatable {
     public enum Risk: Sendable { case low, medium, high }

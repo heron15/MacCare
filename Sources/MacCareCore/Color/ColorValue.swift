@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import Foundation
 
 /// An sRGB colour and the ways developers and designers write it.

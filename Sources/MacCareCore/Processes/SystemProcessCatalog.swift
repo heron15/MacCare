@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 /// Plain-language descriptions of common macOS processes.
 enum SystemProcessCatalog {
     static func explanation(for name: String) -> String {

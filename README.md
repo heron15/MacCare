@@ -153,8 +153,24 @@ Add a `CleanupRule` to `CleanupCatalog.swift`. Its `guide` is shown behind the i
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Please [open an issue](https://github.com/heron15/MacCare/issues) first for larger changes, and run `swift test` before sending a pull request. For a bug, add your macOS version, your Mac model and the steps that lead to it.
+Bug reports, ideas and pull requests are welcome. Please [open an issue](https://github.com/heron15/MacCare/issues) first for larger changes, and run `swift test` before sending a pull request. For a bug, add your macOS version, your Mac model and the steps that lead to it. Contributions are published under the license below.
+
+## Developer
+
+MacCare is made by **Heronmoy Biswas**, software engineer and Flutter app developer.
+
+[GitHub](https://github.com/heron15) · [LinkedIn](https://www.linkedin.com/in/heronmoy15/)
 
 ## License
 
-[MIT](LICENSE). The app includes Tesseract and its Bangla model (Apache 2.0) and Leptonica (BSD 2-Clause). Their licenses are in the app, in `Contents/Resources/BanglaReader`.
+Copyright © 2026 Heronmoy Biswas. MacCare is free software under the [GNU General Public License v3](LICENSE), with [additional terms](NOTICE.md).
+
+You may use, study, change and share it. If you share a changed version, you must:
+
+- publish its source code under the same license,
+- keep the author's credit in the app and in the source code,
+- mark it as changed, and give it its own name and logo.
+
+Versions up to 1.0.6 were released under the MIT License.
+
+The app includes Tesseract and its Bangla model (Apache 2.0) and Leptonica (BSD 2-Clause). Their licenses are in the app, in `Contents/Resources/BanglaReader`.

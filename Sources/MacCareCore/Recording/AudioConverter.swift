@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import AVFoundation
 
 /// Converts capture audio of any format to 48 kHz floats.

@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 /// Mixes microphone and computer sound into one stereo track, so every player plays both.
 /// Gaps are filled with silence, which keeps sound and picture in sync.
 struct AudioMixer {

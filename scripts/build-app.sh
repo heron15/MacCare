@@ -28,6 +28,9 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary" "$app/Contents/MacOS/MacCare"
 cp "$root/Resources/Info.plist" "$app/Contents/Info.plist"
 cp "$root/Resources/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
+cp "$root/NOTICE.md" "$app/Contents/Resources/"
+cp "$root/Resources/Developer.jpg" "$app/Contents/Resources/Developer.jpg"
 
 # The program that reads Bangla for Copy Text, with its language model.
 reader="${OCR_DIR:-$root/.build/ocr}"

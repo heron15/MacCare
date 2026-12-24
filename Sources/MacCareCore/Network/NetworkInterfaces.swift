@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import Darwin
 
 /// Reads the kernel's byte counters. Takes well under a millisecond and starts no other program.

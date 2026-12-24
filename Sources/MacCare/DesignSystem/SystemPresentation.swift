@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import MacCareCore
 
 /// Turns raw readings into words and a status. Shared by the overview and the menu bar.

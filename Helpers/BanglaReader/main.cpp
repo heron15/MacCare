@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 // Reads lines of Bangla text with Tesseract. MacCare runs it as a separate program, so its memory is
 // free again after every use and a crash cannot take the app down.
 //

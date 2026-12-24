@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import CoreGraphics
 
 /// One drawing on a screenshot. Coordinates are points with the origin at the top left of the screen.

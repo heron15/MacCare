@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import SwiftUI
 
 @main
@@ -13,6 +15,7 @@ struct MacCareApp: App {
         }
         .defaultSize(width: 980, height: 640)
         .windowToolbarStyle(.unified)
+        .commands { AboutCommands(router: environment.router) }
 
         MenuBarExtra {
             MenuBarView()

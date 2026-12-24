@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import AppKit
 
 /// Turns bundle IDs into app names. Looking them up is slow, so each one is remembered.

@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 /// Every location the app may clean. To support a new tool, add a rule here.
 public enum CleanupCatalog {
     public static let rules: [CleanupRule] = developer + projects + applications + system

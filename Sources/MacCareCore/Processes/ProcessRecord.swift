@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import Foundation
 
 /// A PID alone is reused by macOS. PID plus start time identifies one process for good.

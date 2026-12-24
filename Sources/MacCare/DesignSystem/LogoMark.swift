@@ -1,3 +1,5 @@
+// MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
+
 import CoreGraphics
 
 /// The MacCare logo: a gauge for monitoring around a sparkle for cleaning.
