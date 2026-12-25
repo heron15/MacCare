@@ -28,8 +28,9 @@ struct RootView: View {
             switch router.section {
             case .overview: OverviewView()
             case .processes: ProcessesView()
-            case .storage: StorageView()
-            case .docker: DockerView()
+            case .cleaner: CleanerView()
+            case .converter: ConverterView()
+            case .devTools: DevToolsView()
             case .about: AboutView()
             case let .tool(tool): ToolPage(tool: tool)
             }

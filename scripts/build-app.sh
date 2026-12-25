@@ -4,6 +4,7 @@
 #   OUTPUT_DIR     where the app is written (default: dist)
 #   SCRATCH_DIR    Swift build folder (default: .build)
 #   OCR_DIR        built Bangla reader (default: .build/ocr, created when missing)
+#   WEBP_DIR       built WebP writer (default: .build/webp, created when missing)
 #   SIGN_IDENTITY  codesign identity. Default: your first Apple Development certificate, or "-"
 #                  (signed for this Mac only) if you have none. With "-", macOS forgets permissions
 #                  such as Screen Recording after every rebuild.
@@ -39,7 +40,15 @@ mkdir -p "$app/Contents/Helpers" "$app/Contents/Resources/BanglaReader"
 cp "$reader/BanglaReader" "$app/Contents/Helpers/BanglaReader"
 cp "$reader/ben.traineddata" "$reader"/*-LICENSE.txt "$app/Contents/Resources/BanglaReader/"
 
+# The program that writes WebP for Image Tools.
+writer="${WEBP_DIR:-$root/.build/webp}"
+WEBP_DIR="$writer" "$root/scripts/build-webp.sh"
+mkdir -p "$app/Contents/Resources/WebPWriter"
+cp "$writer/WebPWriter" "$app/Contents/Helpers/WebPWriter"
+cp "$writer/libwebp-LICENSE.txt" "$app/Contents/Resources/WebPWriter/"
+
 codesign --force --options runtime --sign "${identity:--}" "$app/Contents/Helpers/BanglaReader"
+codesign --force --options runtime --sign "${identity:--}" "$app/Contents/Helpers/WebPWriter"
 codesign --force --options runtime --entitlements "$root/Resources/MacCare.entitlements" --sign "${identity:--}" "$app"
 codesign --verify --strict --deep "$app"
 echo "Built $app"

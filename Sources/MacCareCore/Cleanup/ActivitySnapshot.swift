@@ -20,9 +20,13 @@ struct ActivitySnapshot: Sendable {
         "Arc": ["company.thebrowser.Browser"],
     ]
 
+    /// Only the open apps, which is much faster than looking at every process.
+    static func apps() -> ActivitySnapshot {
+        ActivitySnapshot(bundleIDs: Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)))
+    }
+
     static func current() -> ActivitySnapshot {
-        var snapshot = ActivitySnapshot()
-        snapshot.bundleIDs = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        var snapshot = apps()
 
         let currentUser = getuid()
         for row in (try? ProcessTable.readStatus()) ?? [] where row.userID == currentUser {
@@ -47,15 +51,18 @@ struct ActivitySnapshot: Sendable {
         case .contents:
             let name = path.lastPathComponent
             return isRunning(anyOf: Self.vendorApps[name] ?? []) || bundleIDs.contains(name) ? "Close its app first" : nil
-        case .projectArtifacts:
-            let project = path.deletingLastPathComponent
-            return workingDirectories.contains { $0.isPath(inside: project) } ? "Project is running" : nil
-        case .folders:
+        case let .projectArtifacts(artifacts):
+            // A running part of a project may use any generated folder of it.
+            let name = path.lastPathComponent
+            let ecosystems = Set(artifacts.filter { $0.isNamed(name) }.map(\.ecosystem))
+            let projects = ecosystems.map { ProjectOwner(of: path.deletingLastPathComponent, ecosystem: $0).path }
+            return workingDirectories.contains { directory in projects.contains { directory.isPath(inside: $0) } } ? "Project is running" : nil
+        case .folders, .files:
             return nil
         }
     }
 
-    private func isRunning(anyOf prefixes: [String]) -> Bool {
+    func isRunning(anyOf prefixes: [String]) -> Bool {
         prefixes.contains { prefix in bundleIDs.contains { $0.hasPrefix(prefix) } }
     }
 }

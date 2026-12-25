@@ -3,12 +3,13 @@
 import MacCareCore
 import Observation
 
+/// Pages in the sidebar.
 enum AppSection: Hashable, Identifiable {
-    case overview, processes, storage, docker, about
+    case overview, processes, cleaner, converter, devTools, about
     case tool(ToolID)
 
-    static let care: [AppSection] = [.overview, .processes, .storage, .docker]
-    static let tools: [AppSection] = ToolID.allCases.map(AppSection.tool)
+    static let care: [AppSection] = [.overview, .processes, .cleaner]
+    static let tools: [AppSection] = ToolID.sidebar.map(AppSection.tool) + [.devTools, .converter]
 
     var id: Self { self }
 
@@ -16,8 +17,9 @@ enum AppSection: Hashable, Identifiable {
         switch self {
         case .overview: "Overview"
         case .processes: "Processes"
-        case .storage: "Storage"
-        case .docker: "Docker"
+        case .cleaner: "Cleaner"
+        case .converter: "Converter"
+        case .devTools: "Dev Tools"
         case .about: "About"
         case let .tool(tool): tool.title
         }
@@ -27,10 +29,28 @@ enum AppSection: Hashable, Identifiable {
         switch self {
         case .overview: "gauge.with.dots.needle.33percent"
         case .processes: "list.bullet.rectangle"
-        case .storage: "internaldrive"
-        case .docker: "shippingbox"
+        case .cleaner: "sparkles"
+        case .converter: "arrow.triangle.2.circlepath"
+        case .devTools: "hammer"
         case .about: "info.circle"
         case let .tool(tool): tool.symbol
+        }
+    }
+}
+
+/// Everything the app can open: a sidebar page, or a page inside Cleaner, Converter or Dev Tools.
+enum AppDestination: Hashable {
+    case section(AppSection)
+    case cleaner(CleanerID)
+    case converter(ConverterID)
+    case devTool(DevToolID)
+
+    var title: String {
+        switch self {
+        case let .section(section): section.title
+        case let .cleaner(page): page.title
+        case let .converter(page): page.title
+        case let .devTool(tool): tool.title
         }
     }
 }
@@ -39,4 +59,24 @@ enum AppSection: Hashable, Identifiable {
 @Observable
 final class AppRouter {
     var section: AppSection = .overview
+    /// The open page inside Cleaner, Converter and Dev Tools. Nil shows all of them.
+    var cleanerPage: CleanerID?
+    var converterPage: ConverterID?
+    var devTool: DevToolID?
+
+    func open(_ destination: AppDestination) {
+        switch destination {
+        case let .section(section):
+            self.section = section
+        case let .cleaner(page):
+            section = .cleaner
+            cleanerPage = page
+        case let .converter(page):
+            section = .converter
+            converterPage = page
+        case let .devTool(tool):
+            section = .devTools
+            devTool = tool
+        }
+    }
 }

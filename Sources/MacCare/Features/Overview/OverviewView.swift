@@ -31,7 +31,7 @@ struct OverviewView: View {
         let chartHeight = isNarrow ? 190 : min(max(window.height - 364, 190), 360)
 
         return VStack(spacing: Spacing.medium) {
-            SummaryBanner(summary: snapshot.summary) { router.section = $0 }
+            SummaryBanner(summary: snapshot.summary, onOpen: router.open)
             charts {
                 UsageChart(
                     title: "CPU", symbol: "cpu", current: Format.percent(snapshot.cpuUsage), note: snapshot.cpuNote,
@@ -99,7 +99,7 @@ struct OverviewView: View {
 /// How the Mac is doing in one sentence, with the place to fix the biggest problem.
 private struct SummaryBanner: View {
     let summary: SystemSummary
-    let onOpen: (AppSection) -> Void
+    let onOpen: (AppDestination) -> Void
 
     var body: some View {
         HStack(spacing: Spacing.medium) {
@@ -112,8 +112,8 @@ private struct SummaryBanner: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            if let section = summary.section {
-                Button("Open \(section.title)") { onOpen(section) }
+            if let destination = summary.destination {
+                Button("Open \(destination.title)") { onOpen(destination) }
             }
         }
         .padding(Spacing.medium)

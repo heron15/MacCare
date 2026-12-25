@@ -114,7 +114,7 @@ final class TextCaptureStore {
 
     private func finish(_ text: String) {
         guard !text.isEmpty else { return Toast.shared.show("No text found", icon: .symbol("text.magnifyingglass")) }
-        copy(text)
+        Pasteboard.copy(text)
         Toast.shared.show("Text copied", actions: [Toast.Action(title: "Show and Edit") { [weak self] in self?.show(text) }])
     }
 
@@ -133,7 +133,7 @@ final class TextCaptureStore {
         closePanel()
         let panel = FloatingPanel(size: CGSize(width: 440, height: 300), minimumSize: CGSize(width: 300, height: 200))
         panel.setContent(TextResultView(text: text) { [weak self] in
-            self?.copy($0)
+            Pasteboard.copy($0)
             self?.closePanel()
             Toast.shared.show("Text copied")
         } onClose: { [weak self] in self?.closePanel() })
@@ -141,11 +141,6 @@ final class TextCaptureStore {
         panel.rememberFrame(key: "text.frame")
         panel.makeKeyAndOrderFront(nil)
         self.panel = panel
-    }
-
-    private func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
     }
 
     private func closeSession() {

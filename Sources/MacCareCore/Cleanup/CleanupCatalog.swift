@@ -43,7 +43,7 @@ public enum CleanupCatalog {
             ),
             category: .developer, safety: .safe, removal: .permanent,
             source: .folders(["Library/Developer/CoreSimulator/Caches"]),
-            blockingApps: ["com.apple.iphonesimulator"]
+            blockingApps: ["com.apple.iphonesimulator", "com.apple.dt.Devices"]
         ),
         CleanupRule(
             id: "gradle-caches", name: "Gradle caches and logs",
@@ -220,35 +220,30 @@ public enum CleanupCatalog {
         ),
     ]
 
-    private static let projects: [CleanupRule] = [
+    static let projectDependencies = "project-dependencies"
+
+    static let projects: [CleanupRule] = [
         CleanupRule(
             id: "project-builds", name: "Project build output",
-            detail: "Flutter “build” and Next.js “.next” folders. Recreated by the next build.",
+            detail: "What Flutter, Next.js, Gradle and other tools build, such as “build” and “.next”. Recreated by the next build.",
             guide: CleanupGuide(
                 effect: "The app must be built again before you can run or release it.",
-                restore: "No. The next “flutter run”, “flutter build” or “next build” recreates it.",
+                restore: "No. The next build or start of the project recreates it.",
                 risk: .medium, riskNote: "Finished APK, AAB or IPA files inside “build” are removed too. Copy any release you want to keep first."
             ),
             category: .projects, safety: .review, removal: .trash,
-            source: .projectArtifacts([
-                ProjectArtifact(folderName: "build", markerFile: "pubspec.yaml"),
-                ProjectArtifact(folderName: ".dart_tool", markerFile: "pubspec.yaml"),
-                ProjectArtifact(folderName: ".next", markerFile: "package.json"),
-            ])
+            source: .projectArtifacts(ProjectArtifact.builds)
         ),
         CleanupRule(
-            id: "project-dependencies", name: "Project dependencies",
-            detail: "Best for projects you no longer work on. Reinstall with npm install or pod install.",
+            id: projectDependencies, name: "Project dependencies",
+            detail: "Packages inside your projects, such as node_modules. Best for projects you no longer work on.",
             guide: CleanupGuide(
                 effect: "The project does not run until its dependencies are installed again.",
-                restore: "Yes. Run “npm install” (or pnpm, yarn) or “pod install” in the project.",
-                risk: .medium, riskNote: "Without a lock file you may get newer package versions. Manual changes inside node_modules are lost."
+                restore: "Yes. Run the install command of the project, such as “npm install”, “pod install” or “composer install”.",
+                risk: .medium, riskNote: "Without a lock file you may get newer package versions. Manual changes inside these folders are lost."
             ),
             category: .projects, safety: .review, removal: .trash,
-            source: .projectArtifacts([
-                ProjectArtifact(folderName: "node_modules", markerFile: "package.json"),
-                ProjectArtifact(folderName: "Pods", markerFile: "Podfile"),
-            ])
+            source: .projectArtifacts(ProjectArtifact.dependencies)
         ),
     ]
 

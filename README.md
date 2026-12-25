@@ -20,8 +20,10 @@ macOS 15 or later · Apple silicon (M1 or newer) · [All versions](https://githu
 
 - **Overview**: CPU, memory, storage, heat and battery at a glance, with one plain sentence on how your Mac is doing.
 - **Processes**: apps, developer servers, background programs and macOS services, each with a plain explanation. Developer servers show their project and port. It lists what you can quit, in an order that stays still while the numbers change; locked macOS processes are one filter away.
-- **Storage**: finds caches, build output, `node_modules`, logs and Trash, and says what is safe to remove. Nothing is deleted without your confirmation.
-- **Docker**: shows what Docker stores and cleans build cache and unused images.
+- **Cleaner → Storage**: finds caches, build output, `node_modules`, logs and Trash, and says what is safe to remove. Nothing is deleted without your confirmation.
+- **Cleaner → Docker**: shows what Docker stores and cleans build cache and unused images.
+- **Cleaner → Project builds**: a page each for Flutter, Next.js, React, Node.js, Python, Java / Kotlin, PHP, Rust and Swift, with the build folders and packages of every project. Pick projects and move them to the Trash.
+- **Cleaner → WhatsApp**: shows how much space photos, videos, voice messages and documents take, and moves those older than an age you choose to the Trash.
 - **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy. MacCare stays here after ⌘Q, so your tools and shortcuts keep working. Choose **Quit** in the menu bar window to stop it, or change this in Settings.
 
 ## Everyday tools
@@ -37,6 +39,41 @@ Turn each tool on or off, and change its shortcut, inside the app.
 | Color Picker | ⌃⌥C | Pick any color and copy it as HEX, RGB, HSL, HSB, Flutter or SwiftUI code |
 | File Shelf | ⌃⌥D | Park files, then drag them out to move or copy |
 | Network Speed | – | Download and upload speed in the menu bar, today's total and the busiest apps. Off until you turn it on |
+
+## Dev Tools
+
+<img src="docs/images/dev-tools.png" width="820" alt="Dev Tools with a card for each tool">
+
+Ten helpers on one page. They work only while you use them, except the ones you start yourself: Webhook Catcher, Site Monitor and Keep Awake.
+
+| Tool | What it does |
+|---|---|
+| Ports | Which server uses a port. Stop it, open it, or scan a QR code to open it on your phone |
+| Text Toolbox | JSON, Dart and TypeScript models, JWT, Base64, URL, time, hashes, UUID and regex. Nothing leaves your Mac |
+| Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data |
+| Projects | Your projects with branch, changes and commits to push. Open one in your editor or run its commands in Terminal |
+| Image Tools | Smaller pictures, conversion to WebP, JPEG, PNG, HEIC and AVIF, and app icons for Flutter and Next.js |
+| Env Compare | Variables missing in an `.env` file. Shows names, never values |
+| Webhook Catcher | Receives requests on this Mac and shows headers and body |
+| Site Monitor | A message when a site is down or its certificate ends soon |
+| Keep Awake | No sleep during a long build or download |
+| Quick Search (⌃⌥K) | Opens any tool, project or port |
+
+Devices needs Xcode for simulators, and the Android SDK for emulators and phones. It does not list iPhones connected by cable.
+
+## Converter
+
+Works on your Mac only. The originals stay as they are, and no file is replaced without asking.
+
+| Tool | What it does |
+|---|---|
+| PDF to Image | All or some pages as PNG, JPEG, WebP, HEIC or AVIF |
+| Image to PDF | Photos and scans in one PDF, in your order |
+| Merge PDF | Several PDFs and pictures in one PDF |
+| Split PDF | Each page, chosen pages or ranges as new PDFs |
+| Excel to PDF | `.xlsx`, `.xlsm` and CSV tables as a PDF or as pictures |
+
+MacCare draws Excel tables itself, so you do not need Excel. Text, colors, borders, merged cells and number formats are kept. Charts, pictures and conditional colors are left out. Old `.xls` files and files with a password must be saved as `.xlsx` without a password first.
 
 ### Copy Text
 
@@ -61,6 +98,8 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 - Everything happens on your Mac. MacCare has no server, no account and no analytics.
 - Clipboard history is off until you turn it on. What password managers mark as secret is never read.
 - Copy Text reads the picture in memory. It is never saved or sent.
+- MacCare uses the internet only for Site Monitor, and contacts only the addresses you add there.
+- What you type into Text Toolbox and what Webhook Catcher receives stays in memory and is gone when MacCare quits.
 
 ## Permissions
 
@@ -71,6 +110,7 @@ macOS asks for each one the first time it is needed:
 | Screen Recording | Screenshots, screen recording and Copy Text |
 | Accessibility | Pasting directly from the clipboard history. Without it, the item is only copied |
 | Microphone, Camera | Voice and camera in recordings |
+| Full Disk Access | WhatsApp cleaning, and the Trash in Storage. Turn it on in System Settings, then reopen MacCare |
 
 ## Safety rules
 
@@ -86,6 +126,9 @@ macOS asks for each one the first time it is needed:
 - Data in use is skipped, such as the cache of an open app or a project whose server is running.
 - Tool caches are deleted directly. Most items marked “Check first” go to the Trash. Go modules and the Trash itself are deleted permanently.
 
+- Project folders: a folder is listed only when a file next to it shows which tool made it. Names people also use for their own code, such as `build` and `dist`, must also be ignored by Git with no file of them tracked. This is checked again right before removing.
+- WhatsApp: only photos, videos, audio and documents inside its media folder can be moved to the Trash, and only while WhatsApp is closed. Databases are never touched. WhatsApp cannot always download a removed file again.
+
 **Clipboard**
 - Stored in `~/Library/Application Support/MacCare/clipboard.sqlite`, readable only by you. It is not encrypted by the app; FileVault protects it.
 - Copies that a password manager marks as secret are never read. Deleted entries are overwritten in the file.
@@ -94,7 +137,7 @@ macOS asks for each one the first time it is needed:
 
 Needs Xcode 16 or later. The Swift code has no third-party dependencies.
 
-Building the app also needs `cmake` (`brew install cmake`, or the one from the Android SDK). `scripts/build-ocr.sh` uses it once to build the Bangla text reader from [Tesseract](https://github.com/tesseract-ocr/tesseract) and [Leptonica](https://github.com/DanBloomberg/leptonica), downloaded at fixed versions and checked. With `swift run`, Copy Text reads English only.
+Building the app also needs `cmake` (`brew install cmake`, or the one from the Android SDK). `scripts/build-ocr.sh` uses it once to build the Bangla text reader from [Tesseract](https://github.com/tesseract-ocr/tesseract) and [Leptonica](https://github.com/DanBloomberg/leptonica), downloaded at fixed versions and checked. With `swift run`, Copy Text reads English only and Image Tools cannot write WebP. `scripts/build-webp.sh` builds the WebP writer from [libwebp](https://chromium.googlesource.com/webm/libwebp) in the same way, without cmake.
 
 ```bash
 open Package.swift      # open in Xcode
@@ -105,7 +148,7 @@ scripts/release.sh      # publish the current version on GitHub
 scripts/make-icon.sh    # redraw the app icon after changing LogoMark.swift
 ```
 
-The tests for Bangla text run once `scripts/build-ocr.sh` has been used.
+The tests for Bangla text and WebP run once `scripts/build-ocr.sh` and `scripts/build-webp.sh` have been used.
 
 Notifications and “Open at login” only work in the built app, not with `swift run`.
 
@@ -125,6 +168,10 @@ Sources/
     Text/             Reading text: macOS finds lines and reads English, BanglaReader reads Bangla
     Recording/        Screen recording, sound mixing and noise reduction
     Network/          Speed from the kernel's byte counters, and use per app
+    Documents/        PDF pages to pictures, merging and splitting
+    Spreadsheets/     Reads Excel and CSV files and draws them on pages
+    Ports/, TextTools/, Devices/, Projects/, Images/, Env/, Webhooks/, Sites/, Power/, Search/
+                      One folder per developer tool
     Color/, Files/, Shortcuts/
     Support/          Small shared helpers
   MacCare/            SwiftUI app
@@ -134,7 +181,7 @@ Sources/
     DesignSystem/     Shared components, formatting, wording
     Features/         One folder per screen
     Tools/            One folder per tool, plus shared panels, shortcuts and permissions
-Helpers/BanglaReader/ Small program that reads Bangla, run by the app only while it is needed
+Helpers/              Small programs that read Bangla and write WebP, run by the app only while they are needed
 Tests/MacCareCoreTests/
 ```
 
@@ -146,6 +193,12 @@ Data flows one way: core services → stores → views. Views call store methods
 1. Add it to `ToolID` and its actions to `ToolAction` in `ToolCatalog.swift`.
 2. Put its logic in `MacCareCore`, its state in a store and its windows in `Tools/`.
 3. Connect it in `ToolCoordinator` and give it a section in `ToolPage`.
+
+## Add a developer tool
+
+1. Add it to `DevToolID` in `DevToolsView.swift`. It then appears in the grid and in Quick Search.
+2. Put its logic in `MacCareCore`, its state in a store that `DevToolStores` creates, and its page in `Features/DevTools/`.
+3. Work only while the page is visible, with `.task`. Anything that goes on longer must be started by the user and shown on its card.
 
 ## Add a cleanup location
 
@@ -173,4 +226,4 @@ You may use, study, change and share it. If you share a changed version, you mus
 
 Versions up to 1.0.6 were released under the MIT License.
 
-The app includes Tesseract and its Bangla model (Apache 2.0) and Leptonica (BSD 2-Clause). Their licenses are in the app, in `Contents/Resources/BanglaReader`.
+The app includes Tesseract and its Bangla model (Apache 2.0), Leptonica (BSD 2-Clause) and libwebp (BSD 3-Clause). Their licenses are in the app, in `Contents/Resources`.

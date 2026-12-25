@@ -46,7 +46,7 @@ struct SettingsView: View {
             } header: {
                 Text("Project folders")
             } footer: {
-                Text("Storage scans look here for build output and node_modules. Removing a folder from this list does not delete it.")
+                Text("Storage scans and Dev Tools look here for your projects. Removing a folder from this list does not delete it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

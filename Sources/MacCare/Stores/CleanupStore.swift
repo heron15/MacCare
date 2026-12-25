@@ -28,6 +28,8 @@ final class CleanupStore {
     private(set) var selection: Set<CleanupItem.ID> = []
     private(set) var needsFullDiskAccess = false
     var report: CleanupReport?
+    /// Called with the paths that no longer exist.
+    @ObservationIgnored var onRemove: (Set<String>) -> Void = { _ in }
 
     @ObservationIgnored private let service: CleanupService
     @ObservationIgnored private let settings: SettingsStore
@@ -121,9 +123,15 @@ final class CleanupStore {
                 self.phase = .cleaning(completed: completed, total: targets.count)
             }
         }
-        items.removeAll { result.removedPaths.contains($0.path) }
-        selection.subtract(result.removedPaths)
+        forget(result.removedPaths)
+        onRemove(result.removedPaths)
         report = result
         phase = .ready
+    }
+
+    /// Drops items that were removed here or on another page.
+    func forget(_ paths: Set<String>) {
+        items.removeAll { paths.contains($0.path) }
+        selection.subtract(paths)
     }
 }

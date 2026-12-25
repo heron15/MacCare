@@ -19,7 +19,6 @@ struct DockerView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle(AppSection.docker.title)
         .toolbar {
             Button("Scan Again", systemImage: "arrow.clockwise") { Task { await docker.scan() } }
                 .disabled([.checking, .starting, .cleaning].contains(docker.phase))

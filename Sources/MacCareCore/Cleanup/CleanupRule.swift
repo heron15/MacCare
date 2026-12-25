@@ -32,6 +32,8 @@ public struct CleanupRule: Sendable, Identifiable {
         case contents(of: String, excluding: Exclusions = Exclusions())
         /// Generated folders inside the user's projects.
         case projectArtifacts([ProjectArtifact])
+        /// Files with these extensions at any depth inside folders, relative to the home folder. They have their own scan.
+        case files(in: [String], extensions: Set<String>)
     }
 
     struct Exclusions: Sendable {
@@ -59,12 +61,6 @@ public struct CleanupRule: Sendable, Identifiable {
     var hasReadOnlyFolders = false
 }
 
-/// A generated folder, only recognised when a marker file next to it proves what it is.
-struct ProjectArtifact: Sendable {
-    let folderName: String
-    let markerFile: String
-}
-
 public struct CleanupItem: Sendable, Identifiable, Equatable {
     public let ruleID: CleanupRule.ID
     public let path: String
@@ -76,4 +72,16 @@ public struct CleanupItem: Sendable, Identifiable, Equatable {
 
     public var id: String { path }
     public var url: URL { URL(fileURLWithPath: path) }
+}
+
+/// A generated folder and the project it belongs to.
+public struct ProjectBuild: Sendable, Identifiable, Equatable {
+    public let projectPath: String
+    public let item: CleanupItem
+    /// The project runs again only after its packages are installed.
+    public let needsInstall: Bool
+
+    public var id: CleanupItem.ID { item.id }
+    /// Path inside the project, such as `ios/Pods`.
+    public var name: String { String(item.path.dropFirst(projectPath.count + 1)) }
 }

@@ -47,11 +47,6 @@ final class ColorPickerStore {
         Self.preference.save(recent)
     }
 
-    static func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-    }
-
     private func add(_ color: ColorValue) {
         recent = Array(([color] + recent.filter { $0 != color }).prefix(Self.limit))
         Self.preference.save(recent)

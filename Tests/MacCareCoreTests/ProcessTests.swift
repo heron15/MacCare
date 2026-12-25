@@ -101,6 +101,22 @@ struct ProcessGrouperTests {
         #expect(group.cpuPercent == 25 && group.memory == 20)
     }
 
+    /// Stopping a Python server must never reach Xcode or an app that has its own Python.
+    @Test func pythonFromXcodeIsNotXcode() throws {
+        let xcode = "/Applications/Xcode.app"
+        let python = xcode + "/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python"
+        let server = record(31, python)
+        let groups = grouper.group([record(30, xcode + "/Contents/MacOS/Xcode"), server], details: [
+            server.identity: ProcessDetails(tool: .python, workingDirectory: "/Users/me/api", ports: [8000]),
+        ])
+        let group = try #require(groups.first { $0.root.pid == 31 })
+        #expect(groups.count == 2)
+        #expect(group.members.map(\.pid) == [31] && group.tool == .python && group.projectPath == "/Users/me/api")
+        #expect(ProcessGrouper.owningApplication(of: python) == nil)
+        #expect(ProcessGrouper.owningApplication(of: "/opt/x/Python.app/Contents/MacOS/Python") == nil)
+        #expect(ProcessGrouper.owningApplication(of: "/Applications/Tool.app/Contents/Python.app/Contents/MacOS/Python") == "/Applications/Tool.app")
+    }
+
     @Test func joinsServerToTheCommandThatStartedIt() throws {
         let npm = record(20, "/opt/homebrew/bin/node")
         let next = record(21, parent: 20, "/opt/homebrew/bin/node")

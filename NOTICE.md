@@ -19,7 +19,7 @@ These terms supplement the license, as permitted by its section 7. They apply to
 ## Not covered
 
 - `Resources/Developer.jpg` is a photo of the author. All rights reserved. It may only be shared as part of unmodified copies of MacCare.
-- The built app contains Tesseract and its Bangla model (Apache License 2.0) and Leptonica (BSD 2-Clause), under their own licenses.
+- The built app contains Tesseract and its Bangla model (Apache License 2.0), Leptonica (BSD 2-Clause) and libwebp (BSD 3-Clause), under their own licenses.
 
 ## Earlier versions
 

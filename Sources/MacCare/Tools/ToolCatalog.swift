@@ -3,7 +3,10 @@
 import MacCareCore
 
 enum ToolID: String, CaseIterable, Identifiable, Codable {
-    case clipboard, screenshot, textCapture, recorder, colorPicker, shelf, networkSpeed
+    case clipboard, screenshot, textCapture, recorder, colorPicker, shelf, networkSpeed, quickSearch
+
+    /// Quick Search is a part of Dev Tools.
+    static let sidebar: [ToolID] = allCases.filter { $0 != .quickSearch }
 
     var id: Self { self }
 
@@ -16,6 +19,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .colorPicker: "Color Picker"
         case .shelf: "File Shelf"
         case .networkSpeed: "Network Speed"
+        case .quickSearch: "Quick Search"
         }
     }
 
@@ -28,6 +32,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .colorPicker: "eyedropper"
         case .shelf: "tray.and.arrow.down"
         case .networkSpeed: "arrow.up.arrow.down"
+        case .quickSearch: "magnifyingglass"
         }
     }
 
@@ -40,6 +45,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .colorPicker: "Pick any color on screen and copy its code."
         case .shelf: "Park files here while you find where they should go, then move or copy them."
         case .networkSpeed: "Shows download and upload speed in the menu bar. Click it to see which apps use the network."
+        case .quickSearch: "Press the shortcut anywhere, type a few letters and press Return to open a tool, project or port."
         }
     }
 
@@ -52,7 +58,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
 
 /// Everything that can be started from the menu bar or with a shortcut.
 enum ToolAction: String, CaseIterable, Identifiable, Codable {
-    case showClipboard, captureArea, captureScreen, copyText, toggleRecording, pickColor, toggleShelf
+    case showClipboard, captureArea, captureScreen, copyText, toggleRecording, pickColor, toggleShelf, quickSearch
 
     var id: Self { self }
 
@@ -64,6 +70,7 @@ enum ToolAction: String, CaseIterable, Identifiable, Codable {
         case .toggleRecording: .recorder
         case .pickColor: .colorPicker
         case .toggleShelf: .shelf
+        case .quickSearch: .quickSearch
         }
     }
 
@@ -76,6 +83,7 @@ enum ToolAction: String, CaseIterable, Identifiable, Codable {
         case .toggleRecording: "Record screen"
         case .pickColor: "Pick color"
         case .toggleShelf: "File shelf"
+        case .quickSearch: "Quick search"
         }
     }
 
@@ -96,6 +104,7 @@ enum ToolAction: String, CaseIterable, Identifiable, Codable {
         case .toggleRecording: (15, "R")
         case .pickColor: (8, "C")
         case .toggleShelf: (2, "D")
+        case .quickSearch: (40, "K")
         }
         return Shortcut(keyCode: keyCode, modifiers: [.control, .option], keyLabel: label)
     }

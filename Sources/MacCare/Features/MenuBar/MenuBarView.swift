@@ -23,6 +23,7 @@ struct MenuBarLabel: View {
 struct MenuBarView: View {
     @Environment(MonitorStore.self) private var monitor
     @Environment(ToolsStore.self) private var tools
+    @Environment(AwakeStore.self) private var awake
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
 
@@ -42,6 +43,14 @@ struct MenuBarView: View {
                     Text("Heat")
                     Spacer()
                     StatusLabel(text: snapshot.thermal.title, status: snapshot.thermal.status)
+                }
+            }
+            if awake.isActive {
+                Divider()
+                HStack {
+                    Label { AwakeTime() } icon: { Image(systemName: "cup.and.saucer.fill") }.help("Your Mac stays awake")
+                    Spacer()
+                    Button("Let It Sleep", action: awake.stop).controlSize(.small)
                 }
             }
             Divider()

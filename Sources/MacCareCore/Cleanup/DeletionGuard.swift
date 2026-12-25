@@ -38,6 +38,7 @@ struct DeletionGuard: Sendable {
         if case .contents = rule.source {} else if info.st_mode & S_IFMT == S_IFLNK {
             throw DeletionError.symbolicLink
         }
+        if case .files = rule.source, info.st_mode & S_IFMT != S_IFREG { throw DeletionError.notCovered }
         // Any link higher up would make the path point somewhere else than it says.
         let parent = path.deletingLastPathComponent
         guard Self.realPath(parent) == parent else { throw DeletionError.symbolicLink }
@@ -52,10 +53,10 @@ struct DeletionGuard: Sendable {
         case let .contents(folder, exclusions):
             return parent == homeDirectory + "/" + folder && !exclusions.contains(name)
         case let .projectArtifacts(artifacts):
-            return projectRoots.contains { parent.isPath(inside: $0) }
-                && artifacts.contains {
-                    $0.folderName == name && FileManager.default.fileExists(atPath: parent + "/" + $0.markerFile)
-                }
+            return projectRoots.contains { parent.isPath(inside: $0) } && artifacts.contains { $0.covers(path) }
+        case let .files(folders, extensions):
+            return !name.hasPrefix(".") && extensions.contains((name as NSString).pathExtension.lowercased())
+                && folders.contains { parent.isPath(inside: homeDirectory + "/" + $0) }
         }
     }
 

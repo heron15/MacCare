@@ -56,11 +56,10 @@ public struct CleanupService: Sendable {
     }
 
     private func scan(projectRoots: [String], report: @escaping @Sendable (ScanEvent) -> Void) async {
-        let activity = activity()
-        var candidates: [(rule: CleanupRule, path: String)] = []
+        var candidates: [Candidate] = []
         for rule in rules {
             do {
-                candidates += try locate(rule, projectRoots: projectRoots).map { (rule, $0) }
+                candidates += try locate(rule, projectRoots: projectRoots)
             } catch is CancellationError {
                 return
             } catch {
@@ -68,20 +67,59 @@ public struct CleanupService: Sendable {
             }
         }
 
+        await measure(candidates) { report(.found($1)) }
+    }
+
+    /// Generated folders of the projects that use one technology, each with its project.
+    public func scanProjects(of kind: ProjectKind, projectRoots: [String]) -> AsyncStream<ProjectBuild> {
+        AsyncStream { continuation in
+            let task = Task.detached(priority: .userInitiated) {
+                let rules = rules.filter { if case .projectArtifacts = $0.source { true } else { false } }
+                let candidates = (try? rules.flatMap { try locate($0, projectRoots: projectRoots) }) ?? []
+                let kinds = ProjectOwner.kinds(of: candidates.compactMap { candidate in
+                    candidate.owner.map { ($0, candidate.path.deletingLastPathComponent) }
+                })
+                await measure(candidates.filter { $0.owner.flatMap { kinds[$0] } == kind }) { candidate, item in
+                    guard let owner = candidate.owner else { return }
+                    continuation.yield(ProjectBuild(
+                        projectPath: owner.path, item: item, needsInstall: item.ruleID == CleanupCatalog.projectDependencies
+                    ))
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// Something a rule found that is not measured yet.
+    private struct Candidate: Sendable {
+        let rule: CleanupRule
+        let path: String
+        var owner: ProjectOwner?
+    }
+
+    private func measure(_ candidates: [Candidate], report: @escaping @Sendable (Candidate, CleanupItem) -> Void) async {
+        guard !candidates.isEmpty else { return }
+        let activity = activity()
         await withTaskGroup(of: Void.self) { group in
             for (index, candidate) in candidates.enumerated() {
                 if index >= Self.parallelScans { await group.next() }
                 if Task.isCancelled { return }
                 group.addTask {
-                    if let item = makeItem(candidate.path, rule: candidate.rule, activity: activity) {
-                        report(.found(item))
-                    }
+                    if let item = makeItem(candidate, activity: activity) { report(candidate, item) }
                 }
             }
         }
     }
 
-    private func locate(_ rule: CleanupRule, projectRoots: [String]) throws -> [String] {
+    private func locate(_ rule: CleanupRule, projectRoots: [String]) throws -> [Candidate] {
+        if case let .projectArtifacts(artifacts) = rule.source {
+            return try ProjectArtifactFinder(roots: projectRoots).find(artifacts).map { Candidate(rule: rule, path: $0.path, owner: $0.owner) }
+        }
+        return try paths(of: rule).map { Candidate(rule: rule, path: $0) }
+    }
+
+    private func paths(of rule: CleanupRule) throws -> [String] {
         switch rule.source {
         case let .folders(folders):
             return folders.map { homeDirectory + "/" + $0 }.filter(FileManager.default.fileExists)
@@ -91,29 +129,31 @@ public struct CleanupService: Sendable {
             return try FileManager.default.contentsOfDirectory(atPath: base)
                 .filter { $0 != ".DS_Store" && !exclusions.contains($0) }
                 .map { base + "/" + $0 }
-        case let .projectArtifacts(artifacts):
-            return try ProjectArtifactFinder(roots: projectRoots).find(artifacts)
+        case .projectArtifacts, .files:
+            return []
         }
     }
 
-    private func makeItem(_ path: String, rule: CleanupRule, activity: ActivitySnapshot) -> CleanupItem? {
+    private func makeItem(_ candidate: Candidate, activity: ActivitySnapshot) -> CleanupItem? {
+        let (path, rule) = (candidate.path, candidate.rule)
         guard let size = try? DirectorySizer.size(of: path), size >= Self.minimumSize else { return nil }
         let modified = try? FileManager.default.attributesOfItem(atPath: path)[.modificationDate] as? Date
         return CleanupItem(
             ruleID: rule.id,
             path: path,
-            title: title(for: path, rule: rule),
+            title: title(for: candidate),
             size: size,
             lastModified: modified,
             blockedReason: activity.blockedReason(for: path, rule: rule)
         )
     }
 
-    private func title(for path: String, rule: CleanupRule) -> String {
-        switch rule.source {
-        case .contents: path.lastPathComponent
+    private func title(for candidate: Candidate) -> String {
+        let path = candidate.path
+        if let owner = candidate.owner { return owner.path.lastPathComponent + path.dropFirst(owner.path.count) }
+        return switch candidate.rule.source {
+        case .contents, .files, .projectArtifacts: path.lastPathComponent
         case .folders: "~" + path.dropFirst(homeDirectory.count)
-        case .projectArtifacts: path.deletingLastPathComponent.lastPathComponent + "/" + path.lastPathComponent
         }
     }
 

@@ -91,7 +91,7 @@ struct SystemSummary {
     let status: Status
     let title: String
     let message: String
-    var section: AppSection?
+    var destination: AppDestination?
 }
 
 extension SystemSnapshot {
@@ -100,18 +100,18 @@ extension SystemSnapshot {
         let problems = [
             SystemSummary(
                 status: memory.status, title: "Memory is running low",
-                message: "Quit something you do not need. This slows down everything else.", section: .processes
+                message: "Quit something you do not need. This slows down everything else.", destination: .section(.processes)
             ),
             SystemSummary(
                 status: thermal.status, title: "Your Mac is \(thermal.title.lowercased())",
-                message: "Look for something that keeps the CPU busy.", section: .processes
+                message: "Look for something that keeps the CPU busy.", destination: .section(.processes)
             ),
             SystemSummary(
                 status: disk.status, title: "Storage is filling up",
-                message: "\(Format.disk(disk.available)) left. Clean caches and old build files.", section: .storage
+                message: "\(Format.disk(disk.available)) left. Clean caches and old build files.", destination: .cleaner(.storage)
             ),
             SystemSummary(
-                status: cpuStatus, title: "Your Mac is busy", message: "See what is using the CPU.", section: .processes
+                status: cpuStatus, title: "Your Mac is busy", message: "See what is using the CPU.", destination: .section(.processes)
             ),
             SystemSummary(
                 status: battery?.status ?? .good, title: "The battery is low", message: "Connect the charger soon."

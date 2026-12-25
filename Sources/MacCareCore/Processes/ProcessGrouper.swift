@@ -60,9 +60,8 @@ struct ProcessGrouper: Sendable {
     private func isDeveloperProcess(_ record: ProcessRecord, details: [ProcessIdentity: ProcessDetails]) -> Bool {
         guard record.userID == policy.currentUserID, let tool = details[record.identity]?.tool else { return false }
         guard let bundle = Self.applicationBundle(in: record.path) else { return true }
-        // Python ships inside its own Python.app, and Gradle runs on Android Studio's Java.
-        // Any other tool inside an app belongs to that app.
-        return bundle.lastPathComponent == "Python.app" || tool == .gradle
+        // Gradle runs on Android Studio's Java. Any other tool inside an app belongs to that app.
+        return Self.isStandalonePython(record.path, bundle: bundle) || tool == .gradle
     }
 
     /// Follows parents while they are developer processes too, so a server joins the command that started it.
@@ -79,6 +78,18 @@ struct ProcessGrouper: Sendable {
             root = parent
         }
         return root
+    }
+
+    /// Python ships inside its own Python.app. The one from Apple's developer tools also sits inside Xcode,
+    /// but a server that runs on it has nothing to do with Xcode.
+    private static func isStandalonePython(_ path: String, bundle: String) -> Bool {
+        bundle.lastPathComponent == "Python.app"
+            || path.hasPrefix(bundle + "/Contents/Developer/Library/Frameworks/Python3.framework/")
+    }
+
+    /// The app a program belongs to. Nil for programs that only happen to be stored inside a bundle.
+    static func owningApplication(of path: String) -> String? {
+        applicationBundle(in: path).flatMap { isStandalonePython(path, bundle: $0) ? nil : $0 }
     }
 
     /// The outermost bundle, so helper apps inside a browser count as the browser.

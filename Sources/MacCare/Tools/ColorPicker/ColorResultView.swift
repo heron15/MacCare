@@ -41,7 +41,7 @@ struct ColorFormatList: View {
                     Text(format.text).monospaced().lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button(copied == format.name ? "Copied" : "Copy", systemImage: copied == format.name ? "checkmark" : "doc.on.doc") {
-                        ColorPickerStore.copy(format.text)
+                        Pasteboard.copy(format.text)
                         copied = format.name
                     }
                     .labelStyle(.iconOnly)

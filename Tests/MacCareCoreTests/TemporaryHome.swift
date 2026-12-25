@@ -24,6 +24,11 @@ final class TemporaryHome {
         return full
     }
 
+    func write(_ relativePath: String, _ text: String) throws {
+        try file(relativePath)
+        try text.write(toFile: path + "/" + relativePath, atomically: true, encoding: .utf8)
+    }
+
     @discardableResult
     func folder(_ relativePath: String) throws -> String {
         let full = path + "/" + relativePath

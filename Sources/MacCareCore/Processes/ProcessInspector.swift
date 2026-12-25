@@ -60,7 +60,15 @@ enum ProcessInspector {
     }
 
     /// TCP ports the process is listening on.
-    static func listeningPorts(of pid: pid_t) -> Set<Int> {
+    static func listeningPorts(of pid: pid_t) -> Set<Int> { Set(listeningSockets(of: pid).map(\.port)) }
+
+    struct ListeningSocket: Hashable {
+        let port: Int
+        /// Only programs on this Mac can connect.
+        let isLocalOnly: Bool
+    }
+
+    static func listeningSockets(of pid: pid_t) -> Set<ListeningSocket> {
         let needed = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
         guard needed > 0 else { return [] }
         let stride = MemoryLayout<proc_fdinfo>.stride
@@ -68,7 +76,7 @@ enum ProcessInspector {
         let written = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &descriptors, Int32(descriptors.count * stride))
         guard written > 0 else { return [] }
 
-        var ports: Set<Int> = []
+        var sockets: Set<ListeningSocket> = []
         for descriptor in descriptors.prefix(Int(written) / stride)
         where descriptor.proc_fdtype == UInt32(PROX_FDTYPE_SOCKET) {
             var info = socket_fdinfo()
@@ -76,9 +84,19 @@ enum ProcessInspector {
             guard proc_pidfdinfo(pid, descriptor.proc_fd, PROC_PIDFDSOCKETINFO, &info, size) == size,
                   info.psi.soi_kind == Int32(SOCKINFO_TCP),
                   info.psi.soi_proto.pri_tcp.tcpsi_state == Int32(TSI_S_LISTEN) else { continue }
-            let networkPort = UInt16(truncatingIfNeeded: info.psi.soi_proto.pri_tcp.tcpsi_ini.insi_lport)
-            ports.insert(Int(UInt16(bigEndian: networkPort)))
+            let address = info.psi.soi_proto.pri_tcp.tcpsi_ini
+            let port = Int(UInt16(bigEndian: UInt16(truncatingIfNeeded: address.insi_lport)))
+            sockets.insert(ListeningSocket(port: port, isLocalOnly: isLoopback(address)))
         }
-        return ports
+        return sockets
+    }
+
+    private static func isLoopback(_ address: in_sockinfo) -> Bool {
+        if Int32(address.insi_vflag) & INI_IPV4 != 0 {
+            return UInt32(bigEndian: address.insi_laddr.ina_46.i46a_addr4.s_addr) >> 24 == 127
+        }
+        return withUnsafeBytes(of: address.insi_laddr.ina_6) { bytes in
+            bytes.dropLast().allSatisfy { $0 == 0 } && bytes.last == 1
+        }
     }
 }

@@ -10,9 +10,13 @@ final class AppEnvironment {
     let monitor: MonitorStore
     let processActions: ProcessActionStore
     let cleanup: CleanupStore
+    let projectBuilds: ProjectBuildStore
     let docker = DockerStore()
     let router = AppRouter()
+    let whatsApp = WhatsAppStore()
+    let converter = ConverterStore()
     let tools = ToolCoordinator()
+    let dev: DevToolStores
 
     init() {
         let settings = SettingsStore()
@@ -22,12 +26,22 @@ final class AppEnvironment {
         self.settings = settings
         self.monitor = monitor
         processActions = ProcessActionStore { await monitor.refresh() }
-        cleanup = CleanupStore(settings: settings)
+        let cleanup = CleanupStore(settings: settings)
+        let projectBuilds = ProjectBuildStore(settings: settings)
+        // Both pages list project folders, so what one removes disappears from the other.
+        cleanup.onRemove = { [weak projectBuilds] in projectBuilds?.forget($0) }
+        projectBuilds.onRemove = { [weak cleanup] in cleanup?.forget($0) }
+        self.cleanup = cleanup
+        self.projectBuilds = projectBuilds
+        let screenshots = tools.screenshots
+        dev = DevToolStores(settings: settings, notifications: notifications) { screenshots.settings.folder }
     }
 
     func start() {
         monitor.start()
+        tools.connectSearch(items: { [unowned self] in searchItems() }, slowItems: { [unowned self] in await slowSearchItems() })
         tools.activate()
+        dev.sites.restart()
     }
 }
 
@@ -37,6 +51,7 @@ extension View {
             .environment(environment.monitor)
             .environment(environment.processActions)
             .environment(environment.cleanup)
+            .environment(environment.projectBuilds)
             .environment(environment.docker)
             .environment(environment.router)
             .environment(environment.tools.tools)
@@ -47,5 +62,16 @@ extension View {
             .environment(environment.tools.colors)
             .environment(environment.tools.shelf)
             .environment(environment.tools.network)
+            .environment(environment.whatsApp)
+            .environment(environment.converter)
+            .environment(environment.dev.ports)
+            .environment(environment.dev.toolbox)
+            .environment(environment.dev.devices)
+            .environment(environment.dev.projects)
+            .environment(environment.dev.images)
+            .environment(environment.dev.env)
+            .environment(environment.dev.webhooks)
+            .environment(environment.dev.sites)
+            .environment(environment.dev.awake)
     }
 }

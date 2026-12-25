@@ -39,6 +39,7 @@ struct ToolPage: View {
             case .colorPicker: RecentColorsSection()
             case .shelf: ShelfSettingsSection()
             case .networkSpeed: NetworkSpeedSections()
+            case .quickSearch: EmptyView()
             }
         }
         .formStyle(.grouped)
@@ -53,7 +54,7 @@ private extension ToolID {
         switch self {
         case .clipboard: [.clipboard, .accessibility]
         case .screenshot, .textCapture, .recorder: [.screenRecording]
-        case .colorPicker, .shelf, .networkSpeed: []
+        case .colorPicker, .shelf, .networkSpeed, .quickSearch: []
         }
     }
 }

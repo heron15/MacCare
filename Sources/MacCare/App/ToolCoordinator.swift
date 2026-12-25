@@ -16,10 +16,15 @@ final class ToolCoordinator {
     let network = NetworkSpeedStore()
     private let clipboardPanel: ClipboardPanelController
     private let networkItem: NetworkStatusItem
+    private var quickSearch: QuickSearchController?
 
     init() {
         clipboardPanel = ClipboardPanelController(store: clipboard)
         networkItem = NetworkStatusItem(store: network)
+    }
+
+    func connectSearch(items: @escaping () -> [SearchItem], slowItems: @escaping () async -> [SearchItem]) {
+        quickSearch = QuickSearchController(items: items, slowItems: slowItems)
     }
 
     /// Starts shortcuts and background work. Called once the app is running.
@@ -36,6 +41,7 @@ final class ToolCoordinator {
         case .toggleRecording: recorder.toggle()
         case .pickColor: colors.pick()
         case .toggleShelf: shelf.togglePanel()
+        case .quickSearch: quickSearch?.toggle()
         }
     }
 
@@ -56,6 +62,7 @@ final class ToolCoordinator {
         case .networkSpeed:
             networkItem.setVisible(isOn)
             network.setMeasuring(isOn)
+        case .quickSearch: if !isOn { quickSearch?.close() }
         case .screenshot, .colorPicker: break
         }
     }

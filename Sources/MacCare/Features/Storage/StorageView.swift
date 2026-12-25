@@ -11,7 +11,6 @@ struct StorageView: View {
         Group {
             if cleanup.phase == .idle { introduction } else { results }
         }
-        .navigationTitle(AppSection.storage.title)
         .toolbar {
             if cleanup.phase == .scanning {
                 Button("Stop", systemImage: "stop.fill") { cleanup.cancelScan() }
