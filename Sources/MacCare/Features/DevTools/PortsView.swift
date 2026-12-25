@@ -59,6 +59,7 @@ private struct PortRow: View {
             Button("Phone", systemImage: "qrcode") { isShowingCode = true }
                 .help("Open on a phone in the same network")
                 .popover(isPresented: $isShowingCode) { PhoneAccessView(port: port, networkAddress: store.networkAddress) }
+            ShareLinkButton(port: port.port)
             if let group { ProcessStopControl(group: group, actions: actions).frame(width: 54) } else { Color.clear.frame(width: 54, height: 1) }
         }
         .labelStyle(.iconOnly)

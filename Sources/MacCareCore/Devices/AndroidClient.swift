@@ -125,6 +125,106 @@ struct AndroidClient: Sendable {
         try Self.check(shell("pm clear \(Self.quoted(app))", on: serial))
     }
 
+    // MARK: - Screen, network and files
+
+    /// Shows and controls the device in a window, with the free tool scrcpy. It goes on when MacCare quits.
+    func mirror(_ serial: String) throws {
+        guard let adb else { throw TextToolError("The Android tools are not installed.") }
+        guard let scrcpy = InstalledTool.path(of: "scrcpy") else { throw TextToolError("Showing the screen needs scrcpy. Install it with: brew install scrcpy") }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: scrcpy)
+        process.arguments = ["--serial", serial]
+        // scrcpy finds its own copy of adb through these.
+        process.environment = ProcessInfo.processInfo.environment.merging(["ADB": adb, "PATH": InstalledTool.searchPath]) { $1 }
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+    }
+
+    /// Makes a phone on a cable reachable over Wi-Fi and connects to it. Returns its address.
+    func switchToWiFi(_ serial: String) throws -> String {
+        guard let address = Self.wifiAddress(in: try shell("ip -f inet addr show wlan0", on: serial)) else {
+            throw TextToolError("The phone is not in a Wi-Fi network.")
+        }
+        _ = try shellTool(["-s", serial, "tcpip", "5555"], timeout: 30)
+        // The phone restarts its debugging service, which takes a moment.
+        var problem: Error = TextToolError("The phone did not answer over Wi-Fi.")
+        for _ in 0..<5 {
+            Thread.sleep(forTimeInterval: 1)
+            do {
+                try connect(address + ":5555")
+                return address + ":5555"
+            } catch {
+                problem = error
+            }
+        }
+        throw problem
+    }
+
+    static func wifiAddress(in output: String) -> String? {
+        output.firstMatch(of: /inet (\d{1,3}(?:\.\d{1,3}){3})\//).map { String($0.output.1) }
+    }
+
+    /// `address` is `192.168.0.5:5555`. Without a port, 5555 is used.
+    func connect(_ address: String) throws {
+        let output = try shellTool(["connect", try Self.endpoint(address, defaultPort: 5555)], timeout: 20)
+        guard output.contains("connected to") else { throw TextToolError(Self.firstLine(output, or: "The device did not answer.")) }
+    }
+
+    /// Android 11 and later: the address and the six digits shown under Wireless debugging, Pair device with pairing code.
+    func pair(_ address: String, code: String) throws {
+        guard code.wholeMatch(of: /\d{6}/) != nil else { throw TextToolError("The pairing code has six digits.") }
+        guard address.contains(":") else { throw TextToolError("Enter the address with its port, as the phone shows it.") }
+        let output = try shellTool(["pair", try Self.endpoint(address, defaultPort: 0), code], timeout: 30)
+        guard output.contains("Successfully paired") else { throw TextToolError(Self.firstLine(output, or: "Pairing failed. Check the address and the code.")) }
+    }
+
+    func disconnect(_ serial: String) throws { _ = try shellTool(["disconnect", serial], timeout: 20) }
+
+    /// Only an address with numbers, letters, dots and a port, so nothing else reaches the tool.
+    static func endpoint(_ address: String, defaultPort: Int) throws -> String {
+        let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let match = address.wholeMatch(of: /([A-Za-z0-9][A-Za-z0-9.-]*)(?::(\d{1,5}))?/) else {
+            throw TextToolError("Enter an address such as 192.168.0.5:5555.")
+        }
+        return "\(match.output.1):\(match.output.2.map(String.init) ?? String(defaultPort))"
+    }
+
+    private static func firstLine(_ output: String, or fallback: String) -> String {
+        output.split(whereSeparator: \.isNewline).first.map { String($0.prefix(300)) } ?? fallback
+    }
+
+    func files(in folder: String, on serial: String) throws -> [DeviceFile] {
+        guard DeviceStorage.isInside(folder) else { throw TextToolError("This folder cannot be opened.") }
+        // The slash at the end opens the folder a link points to.
+        let output = try shell("ls -lA \(Self.quoted(folder + "/"))", on: serial)
+        if let problem = output.split(whereSeparator: \.isNewline).first(where: { $0.hasPrefix("ls:") }) { throw TextToolError(String(problem.prefix(300))) }
+        return DeviceStorage.parse(output)
+    }
+
+    func push(_ file: String, to folder: String, on serial: String) throws {
+        guard DeviceStorage.isInside(folder) else { throw TextToolError("This folder cannot be used.") }
+        _ = try shellTool(["-s", serial, "push", file, folder + "/"], timeout: 1800)
+    }
+
+    func pull(_ path: String, to target: String, on serial: String) throws {
+        guard DeviceStorage.isInside(path), path != DeviceStorage.root else { throw TextToolError("This file cannot be saved.") }
+        _ = try shellTool(["-s", serial, "pull", path, target], timeout: 1800)
+    }
+
+    /// What `adb` must be asked for the log. With an app, only lines of its process are shown.
+    func logCommand(of serial: String, app: String?) throws -> (executable: String, arguments: [String]) {
+        guard let adb else { throw TextToolError("The Android tools are not installed.") }
+        var arguments = ["-s", serial, "logcat", "-v", "threadtime", "-T", "300"]
+        if let app {
+            let process = try shell("pidof -s \(Self.quoted(app))", on: serial, timeout: 10).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard process.wholeMatch(of: /\d+/) != nil else { throw TextToolError("\(app) is not running. Open the app on the device, then start the log again.") }
+            arguments += ["--pid", process]
+        }
+        return (adb, arguments)
+    }
+
     // MARK: - Helpers
 
     private func shell(_ command: String, on serial: String, timeout: TimeInterval = 30) throws -> String {

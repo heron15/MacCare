@@ -14,9 +14,12 @@ final class AppEnvironment {
     let docker = DockerStore()
     let router = AppRouter()
     let whatsApp = WhatsAppStore()
+    let largeFiles = LargeFilesStore()
+    let appUninstall = AppUninstallStore()
     let converter = ConverterStore()
     let tools = ToolCoordinator()
     let dev: DevToolStores
+    let updates: UpdateStore
 
     init() {
         let settings = SettingsStore()
@@ -25,6 +28,7 @@ final class AppEnvironment {
 
         self.settings = settings
         self.monitor = monitor
+        updates = UpdateStore(notifications: notifications)
         processActions = ProcessActionStore { await monitor.refresh() }
         let cleanup = CleanupStore(settings: settings)
         let projectBuilds = ProjectBuildStore(settings: settings)
@@ -39,9 +43,10 @@ final class AppEnvironment {
 
     func start() {
         monitor.start()
-        tools.connectSearch(items: { [unowned self] in searchItems() }, slowItems: { [unowned self] in await slowSearchItems() })
+        tools.connectSearch(searchSources())
         tools.activate()
         dev.sites.restart()
+        updates.start()
     }
 }
 
@@ -54,6 +59,7 @@ extension View {
             .environment(environment.projectBuilds)
             .environment(environment.docker)
             .environment(environment.router)
+            .environment(environment.updates)
             .environment(environment.tools.tools)
             .environment(environment.tools.clipboard)
             .environment(environment.tools.screenshots)
@@ -61,17 +67,26 @@ extension View {
             .environment(environment.tools.recorder)
             .environment(environment.tools.colors)
             .environment(environment.tools.shelf)
+            .environment(environment.tools.snippets)
             .environment(environment.tools.network)
             .environment(environment.whatsApp)
+            .environment(environment.largeFiles)
+            .environment(environment.appUninstall)
             .environment(environment.converter)
             .environment(environment.dev.ports)
             .environment(environment.dev.toolbox)
             .environment(environment.dev.devices)
+            .environment(environment.dev.deviceLog)
+            .environment(environment.dev.deviceFiles)
             .environment(environment.dev.projects)
             .environment(environment.dev.images)
             .environment(environment.dev.env)
             .environment(environment.dev.webhooks)
             .environment(environment.dev.sites)
             .environment(environment.dev.awake)
+            .environment(environment.dev.tunnels)
+            .environment(environment.dev.services)
+            .environment(environment.dev.identity)
+            .environment(environment.dev.flutter)
     }
 }

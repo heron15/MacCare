@@ -4,10 +4,10 @@ import MacCareCore
 import SwiftUI
 
 enum CleanerID: HubItem {
-    case storage, docker, whatsApp
+    case storage, largeFiles, apps, docker, whatsApp
     case projects(ProjectKind)
 
-    static let general: [CleanerID] = [.storage, .docker, .whatsApp]
+    static let general: [CleanerID] = [.storage, .largeFiles, .apps, .docker, .whatsApp]
     static let projects = ProjectKind.withBuildFolders.map(CleanerID.projects)
 
     var id: Self { self }
@@ -15,6 +15,8 @@ enum CleanerID: HubItem {
     var title: String {
         switch self {
         case .storage: "Storage"
+        case .largeFiles: "Large Files"
+        case .apps: "Uninstall Apps"
         case .docker: "Docker"
         case .whatsApp: "WhatsApp"
         case let .projects(kind): kind.title
@@ -24,6 +26,8 @@ enum CleanerID: HubItem {
     var summary: String {
         switch self {
         case .storage: "Caches, build output, node_modules, logs and the Trash."
+        case .largeFiles: "The files that take the most space, such as old downloads and videos."
+        case .apps: "Remove an app together with the settings and caches it leaves behind."
         case .docker: "Build cache and images that no container uses."
         case .whatsApp: "Old photos, videos, voice messages and documents from your chats."
         case let .projects(kind): "Build folders and packages of your \(kind.title) projects."
@@ -33,6 +37,8 @@ enum CleanerID: HubItem {
     var symbol: String {
         switch self {
         case .storage: "internaldrive"
+        case .largeFiles: "doc.viewfinder"
+        case .apps: "app.dashed"
         case .docker: "shippingbox"
         case .whatsApp: "message"
         case let .projects(kind): kind.symbol
@@ -42,6 +48,8 @@ enum CleanerID: HubItem {
     var tint: Color {
         switch self {
         case .storage: .indigo
+        case .largeFiles: .orange
+        case .apps: .red
         case .docker: .blue
         case .whatsApp: .green
         case let .projects(kind): kind.tint
@@ -54,6 +62,7 @@ struct CleanerView: View {
     @Environment(CleanupStore.self) private var cleanup
     @Environment(WhatsAppStore.self) private var whatsApp
     @Environment(ProjectBuildStore.self) private var builds
+    @Environment(LargeFilesStore.self) private var largeFiles
 
     var body: some View {
         HubView(
@@ -63,6 +72,8 @@ struct CleanerView: View {
         ) { page in
             switch page {
             case .storage: StorageView()
+            case .largeFiles: LargeFilesView()
+            case .apps: AppUninstallView()
             case .docker: DockerView()
             case .whatsApp: WhatsAppView()
             case let .projects(kind): ProjectBuildsView(kind: kind)
@@ -74,7 +85,8 @@ struct CleanerView: View {
     private func badge(_ page: CleanerID) -> HubBadge? {
         let size = switch page {
         case .storage: cleanup.phase == .ready ? cleanup.totalSize : 0
-        case .docker: Int64(0)
+        case .largeFiles: largeFiles.totalSize
+        case .docker, .apps: Int64(0)
         case .whatsApp: whatsApp.totalSize
         case let .projects(kind): builds.builds(of: kind).totalSize
         }

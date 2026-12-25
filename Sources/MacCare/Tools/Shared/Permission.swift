@@ -6,12 +6,14 @@ import MacCareCore
 import SwiftUI
 
 enum Permission {
-    case screenRecording, accessibility, microphone, camera, clipboard
+    /// `typing` is the Accessibility permission too, explained for tools that follow what is typed.
+    case screenRecording, accessibility, typing, microphone, camera, clipboard
 
     var explanation: String {
         switch self {
         case .screenRecording: "Allow MacCare to record the screen. macOS then asks you to reopen MacCare."
         case .accessibility: "Allow Accessibility to paste directly. Without it, MacCare only copies and you press ⌘V."
+        case .typing: "Allow Accessibility so MacCare can notice a shortcut you type and replace it with its text."
         case .microphone: "Allow the microphone to record your voice."
         case .camera: "Allow the camera to show yourself in the recording."
         case .clipboard: "Set MacCare to Always Allow for pasting from other apps, so macOS does not ask for every copy."
@@ -22,7 +24,7 @@ enum Permission {
     var isGranted: Bool {
         switch self {
         case .screenRecording: ScreenCapturer.hasPermission
-        case .accessibility: AXIsProcessTrusted()
+        case .accessibility, .typing: AXIsProcessTrusted()
         case .microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
         case .camera: AVCaptureDevice.authorizationStatus(for: .video) == .authorized
         case .clipboard: if #available(macOS 15.4, *) { NSPasteboard.general.accessBehavior == .alwaysAllow } else { true }
@@ -36,7 +38,7 @@ enum Permission {
         case .screenRecording:
             ScreenCapturer.requestPermission()
             SystemSettingsLink.screenRecording.open()
-        case .accessibility: SystemSettingsLink.accessibility.open()
+        case .accessibility, .typing: SystemSettingsLink.accessibility.open()
         case .clipboard: SystemSettingsLink.clipboard.open()
         case .microphone: await requestCapture(.audio, settings: .microphone)
         case .camera: await requestCapture(.video, settings: .camera)

@@ -13,6 +13,7 @@ final class ToolCoordinator {
     let recorder = RecorderStore()
     let colors = ColorPickerStore()
     let shelf = ShelfStore()
+    let snippets = SnippetStore()
     let network = NetworkSpeedStore()
     private let clipboardPanel: ClipboardPanelController
     private let networkItem: NetworkStatusItem
@@ -21,11 +22,15 @@ final class ToolCoordinator {
     init() {
         clipboardPanel = ClipboardPanelController(store: clipboard)
         networkItem = NetworkStatusItem(store: network)
+        snippets.onPasteboardChange = { [clipboard] in clipboard.skipCurrentContent() }
     }
 
-    func connectSearch(items: @escaping () -> [SearchItem], slowItems: @escaping () async -> [SearchItem]) {
-        quickSearch = QuickSearchController(items: items, slowItems: slowItems)
+    func connectSearch(_ sources: SearchSources) {
+        quickSearch = QuickSearchController(sources: sources)
     }
+
+    /// Pastes a saved copy into the app in front, as choosing it in the history does.
+    func paste(_ item: ClipboardItem) { clipboardPanel.use(item) }
 
     /// Starts shortcuts and background work. Called once the app is running.
     func activate() {
@@ -59,6 +64,7 @@ final class ToolCoordinator {
             }
         case .textCapture: if isOn { texts.prepareAfterUpdate() } else { texts.stop() }
         case .shelf: if !isOn { shelf.closePanel() }
+        case .snippets: snippets.setActive(isOn)
         case .networkSpeed:
             networkItem.setVisible(isOn)
             network.setMeasuring(isOn)

@@ -51,7 +51,7 @@ final class ClipboardPanelController {
             if pastes {
                 // Gives the previous window a moment to become key again.
                 try? await Task.sleep(for: .milliseconds(80))
-                Self.pressPaste()
+                Keyboard.paste()
             } else {
                 Toast.shared.show("Copied. Press ⌘V to paste.")
             }
@@ -80,14 +80,6 @@ final class ClipboardPanelController {
         return true
     }
 
-    private static func pressPaste() {
-        let source = CGEventSource(stateID: .combinedSessionState)
-        for isDown in [true, false] {
-            let event = CGEvent(keyboardEventSource: source, virtualKey: 9, keyDown: isDown)
-            event?.flags = .maskCommand
-            event?.post(tap: .cghidEventTap)
-        }
-    }
 }
 
 private extension Array {

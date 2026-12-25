@@ -1,5 +1,6 @@
 // MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
 
+import AppKit
 import SwiftUI
 
 struct QuickSearchView: View {
@@ -11,7 +12,7 @@ struct QuickSearchView: View {
         VStack(spacing: 0) {
             HStack(spacing: Spacing.medium) {
                 Image(systemName: "magnifyingglass").font(.title2).foregroundStyle(.secondary)
-                TextField("Search", text: $controller.query, prompt: Text("Tools, projects and ports")).textFieldStyle(.plain).font(.title2).focused($isFocused)
+                TextField("Search", text: $controller.query, prompt: Text("Apps, files, tools, copies and sums")).textFieldStyle(.plain).font(.title2).focused($isFocused)
             }
             .padding(.horizontal, Spacing.medium)
             .frame(height: 52)
@@ -44,10 +45,15 @@ struct QuickSearchView: View {
     private func row(_ item: SearchItem) -> some View {
         let isSelected = item.id == controller.selectedID
         return HStack(spacing: Spacing.medium) {
-            Image(systemName: item.symbol).frame(width: 22)
+            if let path = item.iconPath {
+                // macOS keeps icons ready, and only the rows on screen ask for one.
+                Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable().frame(width: 22, height: 22)
+            } else {
+                Image(systemName: item.symbol).frame(width: 22)
+            }
             Text(item.title).lineLimit(1).truncationMode(.middle)
             Spacer()
-            Text(item.kind).font(.caption).foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
+            Text(item.kind).lineLimit(1).truncationMode(.head).frame(maxWidth: 260, alignment: .trailing).font(.caption).foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
         }
         .foregroundStyle(isSelected ? .white : .primary)
         .padding(.horizontal, 10)

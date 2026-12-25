@@ -71,7 +71,7 @@ struct SheetToPDFView: View {
 // MARK: - Shared parts
 
 /// Files, options and a button that converts them one after another.
-private struct QueuePage<Options: View>: View {
+struct QueuePage<Options: View>: View {
     let queue: FileQueue<ConversionResult>
     let dropTitle: String
     let symbol: String

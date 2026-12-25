@@ -3,7 +3,7 @@
 import MacCareCore
 
 enum ToolID: String, CaseIterable, Identifiable, Codable {
-    case clipboard, screenshot, textCapture, recorder, colorPicker, shelf, networkSpeed, quickSearch
+    case clipboard, screenshot, textCapture, recorder, colorPicker, shelf, snippets, networkSpeed, quickSearch
 
     /// Quick Search is a part of Dev Tools.
     static let sidebar: [ToolID] = allCases.filter { $0 != .quickSearch }
@@ -18,6 +18,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .recorder: "Screen Recorder"
         case .colorPicker: "Color Picker"
         case .shelf: "File Shelf"
+        case .snippets: "Snippets"
         case .networkSpeed: "Network Speed"
         case .quickSearch: "Quick Search"
         }
@@ -31,6 +32,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .recorder: "record.circle"
         case .colorPicker: "eyedropper"
         case .shelf: "tray.and.arrow.down"
+        case .snippets: "text.badge.plus"
         case .networkSpeed: "arrow.up.arrow.down"
         case .quickSearch: "magnifyingglass"
         }
@@ -45,15 +47,16 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .colorPicker: "Pick any color on screen and copy its code."
         case .shelf: "Park files here while you find where they should go, then move or copy them."
         case .networkSpeed: "Shows download and upload speed in the menu bar. Click it to see which apps use the network."
-        case .quickSearch: "Press the shortcut anywhere, type a few letters and press Return to open a tool, project or port."
+        case .snippets: "Type a short word such as ;mail in any app, and it becomes the text you saved for it."
+        case .quickSearch: "Press the shortcut anywhere and type a few letters to open an app, file, project or tool, find a copy, or work out a sum."
         }
     }
 
     var actions: [ToolAction] { ToolAction.allCases.filter { $0.tool == self } }
 
-    /// The clipboard history stores personal data and the network speed takes space in the menu bar,
-    /// so they only start when the user turns them on.
-    var isOnByDefault: Bool { self != .clipboard && self != .networkSpeed }
+    /// The clipboard history stores personal data, snippets follow what is typed and the network speed takes space
+    /// in the menu bar, so they only start when the user turns them on.
+    var isOnByDefault: Bool { self != .clipboard && self != .networkSpeed && self != .snippets }
 }
 
 /// Everything that can be started from the menu bar or with a shortcut.

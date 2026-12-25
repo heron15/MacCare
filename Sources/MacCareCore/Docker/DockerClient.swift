@@ -50,7 +50,7 @@ struct DockerClient: Sendable {
         _ = try docker(["image", "rm", reference], timeout: 5 * 60)
     }
 
-    private func docker(_ arguments: [String], timeout: TimeInterval) throws -> String {
+    func docker(_ arguments: [String], timeout: TimeInterval) throws -> String {
         guard let executable, let socket else { throw DockerError.notRunning }
         // The host is always given explicitly. Without it, Docker uses the selected context,
         // which may be a remote server that must never be cleaned from here.

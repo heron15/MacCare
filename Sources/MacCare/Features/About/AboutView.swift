@@ -3,10 +3,13 @@
 import SwiftUI
 
 struct AboutView: View {
+    @Environment(UpdateStore.self) private var updates
+
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.medium) {
                 app
+                if updates.isSupported { UpdateCard() }
                 Card { developer }
                 Card { links }
                 footer

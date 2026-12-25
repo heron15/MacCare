@@ -1,6 +1,6 @@
 // MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
 
-import Foundation
+import AppKit
 import MacCareCore
 import Observation
 
@@ -16,10 +16,16 @@ final class DevicesStore {
     private(set) var apps: [Device.ID: [DeviceApp]] = [:]
     /// Links opened last, most recent first.
     private(set) var recentLinks: [String]
+    /// The device whose log or files are open in a sheet.
+    var logDevice: Device?
+    var filesDevice: Device?
+    /// Connecting an Android device over Wi-Fi.
+    private(set) var isConnecting = false
+    private(set) var connectionProblem: String?
 
     private static let linksPreference = Preference(key: "devices.links", defaultValue: [String]())
 
-    @ObservationIgnored private let service = DeviceService()
+    @ObservationIgnored let service = DeviceService()
     @ObservationIgnored private let screenshotFolder: () -> String
 
     init(screenshotFolder: @escaping () -> String) {
@@ -84,6 +90,52 @@ final class DevicesStore {
 
     func clearData(of app: DeviceApp, on device: Device) async {
         await perform(on: device, done: "Data of \(app.name) cleared") { try await $0.clearData(of: app, on: device) }
+    }
+
+    func openDataFolder(of app: DeviceApp, on device: Device) async {
+        await perform(on: device) { service in NSWorkspace.shared.open(try await service.dataFolder(of: app, on: device)) }
+    }
+
+    // MARK: - Android screen and network
+
+    func mirror(_ device: Device) async { await perform(on: device) { try await $0.mirror(device) } }
+
+    func switchToWiFi(_ device: Device) async {
+        await perform(on: device) { service in
+            let address = try await service.switchToWiFi(device)
+            Toast.shared.show("Connected over Wi-Fi at \(address). You can unplug the cable.")
+        }
+    }
+
+    func disconnect(_ device: Device) async { await perform(on: device, done: "\(device.name) disconnected") { try await $0.disconnect(device) } }
+
+    /// Returns true when the device is connected.
+    func connect(_ address: String) async -> Bool {
+        await connecting { try await $0.connect(address) }
+    }
+
+    /// Pairs with the code the phone shows. The phone then appears by itself, or is connected with its second address.
+    func pair(_ address: String, code: String) async -> Bool {
+        let isPaired = await connecting { try await $0.pair(address, code: code) }
+        if isPaired { Toast.shared.show("Paired. Now connect with the address under Wireless debugging.") }
+        return isPaired
+    }
+
+    func clearConnectionProblem() { connectionProblem = nil }
+
+    private func connecting(_ action: (DeviceService) async throws -> Void) async -> Bool {
+        guard !isConnecting else { return false }
+        isConnecting = true
+        defer { isConnecting = false }
+        connectionProblem = nil
+        do {
+            try await action(service)
+            await refresh()
+            return true
+        } catch {
+            connectionProblem = error.localizedDescription
+            return false
+        }
     }
 
     private func perform(on device: Device, done: String? = nil, _ action: (DeviceService) async throws -> Void) async {

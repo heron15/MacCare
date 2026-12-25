@@ -1,6 +1,7 @@
 // MacCare © 2026 Heronmoy Biswas. GPL-3.0-only with additional terms, see NOTICE.md.
 
 import AppKit
+import MacCareCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -12,6 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         environment.tools.network.save()
+        // A public link or a log reader must not go on without the app.
+        environment.dev.tunnels.stopAll()
+        ChildProcesses.shared.stopAll()
     }
 
     /// The menu bar and its tools keep working after the window is closed.

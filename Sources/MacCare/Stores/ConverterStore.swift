@@ -12,16 +12,29 @@ final class ConverterStore {
     private static let pdfImagePreference = Preference(key: "converter.pdfImages", defaultValue: PDFImageOptions())
     private static let sheetPreference = Preference(key: "converter.sheets", defaultValue: SpreadsheetOptions())
     private static let splitPreference = Preference(key: "converter.split", defaultValue: PDFSplitOptions())
+    private static let videoPreference = Preference(key: "converter.video", defaultValue: VideoOptions())
+    private static let gifPreference = Preference(key: "converter.gif", defaultValue: GIFOptions())
 
     let pdfImages = FileQueue<ConversionResult>()
     let sheets = FileQueue<ConversionResult>()
     let splits = FileQueue<ConversionResult>()
+    let videos = FileQueue<ConversionResult>()
+    let cuts = FileQueue<ConversionResult>()
+    let gifs = FileQueue<ConversionResult>()
+    let sounds = FileQueue<ConversionResult>()
     let pictures = CombineStore(preferenceKey: "converter.pictures", suggestedName: "Pictures")
     let merge = CombineStore(preferenceKey: "converter.merge", suggestedName: "Merged")
 
     var pdfImageOptions: PDFImageOptions { didSet { Self.pdfImagePreference.save(pdfImageOptions) } }
     var sheetOptions: SpreadsheetOptions { didSet { Self.sheetPreference.save(sheetOptions) } }
     var splitOptions: PDFSplitOptions { didSet { Self.splitPreference.save(splitOptions) } }
+    var videoOptions: VideoOptions { didSet { Self.videoPreference.save(videoOptions) } }
+    var gifOptions: GIFOptions { didSet { Self.gifPreference.save(gifOptions) } }
+    /// Where a cut or a GIF starts and ends, as typed. Empty means the beginning and the end.
+    var cutStart = ""
+    var cutEnd = ""
+    var gifStart = ""
+    var gifEnd = ""
     /// Never saved.
     var password = ""
     var imagePages = ""
@@ -33,6 +46,8 @@ final class ConverterStore {
         pdfImageOptions = Self.pdfImagePreference.load()
         sheetOptions = Self.sheetPreference.load()
         splitOptions = Self.splitPreference.load()
+        videoOptions = Self.videoPreference.load()
+        gifOptions = Self.gifPreference.load()
         if !formats.contains(pdfImageOptions.format) { pdfImageOptions.format = .png }
         if let format = sheetOptions.pictures, !formats.contains(format) { sheetOptions.pictures = nil }
     }
@@ -43,6 +58,22 @@ final class ConverterStore {
 
     func saveSheets() {
         sheets.restart { [unowned self] in try await SpreadsheetConverter().convert($0, options: sheetOptions) }
+    }
+
+    func compressVideos() {
+        videos.restart { [unowned self] in try await VideoConverter().compress($0, options: videoOptions) }
+    }
+
+    func cutVideos() {
+        cuts.restart { [unowned self] in try await VideoConverter().trim($0, from: cutStart, to: cutEnd) }
+    }
+
+    func makeGIFs() {
+        gifs.restart { [unowned self] in try await VideoConverter().makeGIF($0, options: gifOptions, from: gifStart, to: gifEnd) }
+    }
+
+    func extractSound() {
+        sounds.restart { try await VideoConverter().extractSound($0) }
     }
 
     func split() {

@@ -73,18 +73,33 @@ struct SimulatorClient: Sendable {
     static func parseApps(_ data: Data) throws -> [DeviceApp] {
         let list = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: [String: Any]] ?? [:]
         return list.filter { $0.value["ApplicationType"] as? String == "User" }
-            .map { DeviceApp(id: $0.key, name: $0.value["CFBundleDisplayName"] as? String ?? $0.value["CFBundleName"] as? String ?? $0.key) }
+            .map { DeviceApp(id: $0.key, name: $0.value["CFBundleDisplayName"] as? String ?? $0.value["CFBundleName"] as? String ?? $0.key, process: $0.value["CFBundleExecutable"] as? String) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// The folder where the app keeps its files, databases and settings.
+    func dataFolder(of app: String, on id: String) throws -> String {
+        let answer = String(decoding: try run(["get_app_container", id, app, "data"], 30), as: UTF8.self)
+        let container = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Self.isDataContainer(container, folder: "\(devicesFolder)/\(id)") else { throw TextToolError("The data folder of this app was not found.") }
+        return container
+    }
+
+    /// What to run for the log. Without an app, every program on the simulator is shown.
+    func logCommand(of id: String, app: DeviceApp?) throws -> (executable: String, arguments: [String]) {
+        guard isInstalled else { throw TextToolError("Xcode is not installed.") }
+        var arguments = ["simctl", "spawn", id, "log", "stream", "--style", "compact", "--level", "debug"]
+        if let app {
+            guard let process = app.process, process.wholeMatch(of: /[A-Za-z0-9 ._-]+/) != nil else { throw TextToolError("The log of this app cannot be filtered.") }
+            arguments += ["--predicate", "process == \"\(process)\""]
+        }
+        return ("/usr/bin/xcrun", arguments)
     }
 
     /// Empties the app's own data folder, so it starts as if just installed. iOS keeps logins stored in the keychain.
     func clearData(of app: String, on id: String) throws {
         _ = try? run(["terminate", id, app], 30)
-        let answer = String(decoding: try run(["get_app_container", id, app, "data"], 30), as: UTF8.self)
-        let container = answer.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Self.isDataContainer(container, folder: "\(devicesFolder)/\(id)") else {
-            throw TextToolError("The data folder of this app was not found.")
-        }
+        let container = try dataFolder(of: app, on: id)
         let manager = FileManager.default
         for name in ["Documents", "Library", "tmp", "SystemData"] {
             let folder = container + "/" + name

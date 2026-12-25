@@ -59,6 +59,9 @@ final class ClipboardStore {
         }
     }
 
+    /// What MacCare puts on the clipboard for a moment, such as a snippet, does not belong in the history.
+    func skipCurrentContent() { monitor?.skip() }
+
     private func save(_ copy: ClipboardMonitor.Copy) {
         let limit = settings.limit
         perform { database in
@@ -89,6 +92,12 @@ final class ClipboardStore {
         case let .files(paths): pasteboard.writeObjects(paths.map { URL(fileURLWithPath: $0) as NSURL })
         }
         return true
+    }
+
+    /// Saved texts that contain `text`, newest first. For Quick Search.
+    func texts(matching text: String, limit: Int) async -> [ClipboardItem] {
+        guard let database, let found = try? await database.items(matching: text, limit: limit * 4) else { return [] }
+        return Array(found.filter { $0.kind == .text }.prefix(limit))
     }
 
     func setPinned(_ isPinned: Bool, item: ClipboardItem) { perform { try await $0.setPinned(isPinned, id: item.id) } }

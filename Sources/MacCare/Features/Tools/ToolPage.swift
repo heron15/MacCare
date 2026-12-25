@@ -38,6 +38,7 @@ struct ToolPage: View {
             case .recorder: RecorderOptionsForm()
             case .colorPicker: RecentColorsSection()
             case .shelf: ShelfSettingsSection()
+            case .snippets: SnippetSections()
             case .networkSpeed: NetworkSpeedSections()
             case .quickSearch: EmptyView()
             }
@@ -54,6 +55,7 @@ private extension ToolID {
         switch self {
         case .clipboard: [.clipboard, .accessibility]
         case .screenshot, .textCapture, .recorder: [.screenRecording]
+        case .snippets: [.typing]
         case .colorPicker, .shelf, .networkSpeed, .quickSearch: []
         }
     }

@@ -34,6 +34,7 @@ struct WebhooksView: View {
                     Text(store.address).monospaced().textSelection(.enabled).lineLimit(1)
                     CopyButton(text: store.address).labelStyle(.iconOnly).buttonStyle(.borderless)
                     StatusLabel(text: "Listening", status: .good)
+                    ShareLinkButton(port: store.port).labelStyle(.titleAndIcon).buttonStyle(.borderless)
                 } else {
                     Button("Start", action: store.start).buttonStyle(.borderedProminent).disabled(!store.isPortValid)
                     if !store.isPortValid { Text("Choose a port from 1024 to 65535.").font(.caption).foregroundStyle(.secondary) }
@@ -49,8 +50,8 @@ struct WebhooksView: View {
             Label(store.isRunning ? "Waiting for the first request" : "Catch requests on this Mac", systemImage: "tray.and.arrow.down")
         } description: {
             Text(store.isRunning
-                ? "Send anything to \(store.address)."
-                : "Any program on this Mac can send requests here. For a service on the internet, such as Stripe, also run a tunnel like ngrok to this port.")
+                ? "Send anything to \(store.address). For a service on the internet, such as Stripe, choose Share on the Internet."
+                : "Any program on this Mac can send requests here. For a service on the internet, such as Stripe, start it and then share it on the internet.")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

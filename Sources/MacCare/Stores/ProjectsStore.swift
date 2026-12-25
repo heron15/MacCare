@@ -67,8 +67,13 @@ final class ProjectsStore {
 
     func showInFinder(_ project: Project) { NSWorkspace.shared.open(URL(fileURLWithPath: project.path)) }
 
+    func openTerminal(at folder: String, command: String? = nil) { Terminal.open(at: folder, command: command) }
+}
+
+@MainActor
+enum Terminal {
     /// Opens a Terminal window in the folder and runs the command there, if any.
-    func openTerminal(at folder: String, command: String? = nil) {
+    static func open(at folder: String, command: String? = nil) {
         do {
             let script = try TerminalScript.write(command: command, folder: folder)
             NSWorkspace.shared.open([script], withApplicationAt: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"), configuration: NSWorkspace.OpenConfiguration())

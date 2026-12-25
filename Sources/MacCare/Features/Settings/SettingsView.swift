@@ -4,10 +4,12 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(SettingsStore.self) private var settings
+    @Environment(UpdateStore.self) private var updates
     @State private var isChoosingFolder = false
 
     var body: some View {
         @Bindable var settings = settings
+        @Bindable var updates = updates
         Form {
             Section {
                 Toggle("Open at login", isOn: Binding(get: { settings.launchAtLogin }, set: settings.setLaunchAtLogin))
@@ -16,6 +18,16 @@ struct SettingsView: View {
                 Text("General")
             } footer: {
                 Text("To stop MacCare completely, choose Quit in its menu bar window.").font(.caption).foregroundStyle(.secondary)
+            }
+            if updates.isSupported {
+                Section {
+                    Toggle("Look for a new version once a day", isOn: $updates.checksAutomatically)
+                } header: {
+                    Text("Updates")
+                } footer: {
+                    Text("MacCare asks GitHub for the newest version and sends nothing about you. A new version is only installed when you choose it on the About page.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             Section {
                 Toggle("Notify me when something keeps using a lot of CPU", isOn: $settings.alertsEnabled)
@@ -55,7 +67,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 540)
+        .frame(width: 460, height: 620)
         .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
             if case let .success(url) = result { settings.addProjectRoot(url) }
         }

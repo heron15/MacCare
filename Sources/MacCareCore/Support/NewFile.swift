@@ -20,6 +20,17 @@ enum NewFile {
         }
     }
 
+    /// For a file or folder whose full name is known, with or without an extension.
+    static func move(_ file: URL, named fileName: String, in folder: URL) throws -> URL {
+        let fileExtension = (fileName as NSString).pathExtension
+        let name = (fileName as NSString).deletingPathExtension
+        return try create { number in
+            let url = folder.appending(path: name + suffix(number) + (fileExtension.isEmpty ? "" : "." + fileExtension))
+            try FileManager.default.moveItem(at: file, to: url)
+            return url
+        }
+    }
+
     static func folder(_ name: String, in parent: URL) throws -> URL {
         try create { number in
             let url = parent.appending(path: name + suffix(number), directoryHint: .isDirectory)

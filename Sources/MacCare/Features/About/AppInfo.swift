@@ -11,7 +11,13 @@ enum AppInfo {
     /// Nil when MacCare runs without its app bundle, as with `swift run`.
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
-    static let project = URL(string: "https://github.com/heron15/MacCare")!
+    /// Where new versions are published, as `owner/name` on GitHub.
+    static let repository = "heron15/MacCare"
+    /// Public half of the key that signs every release. A download with another signature is never installed.
+    /// The private half stays with the developer, see `scripts/update-key.swift`.
+    static let updateKey = "gPUOS/e9jg0zJhrZBuB/R20vDXogMqnXxC1qPYsJnBE="
+
+    static let project = URL(string: "https://github.com/\(repository)")!
     static let changelog = project.appending(path: "blob/main/CHANGELOG.md")
     static let issues = project.appending(path: "issues")
     static let license = project.appending(path: "blob/main/LICENSE")

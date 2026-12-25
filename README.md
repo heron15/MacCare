@@ -23,6 +23,8 @@ macOS 15 or later · Apple silicon (M1 or newer) · [All versions](https://githu
 - **Cleaner → Storage**: finds caches, build output, `node_modules`, logs and Trash, and says what is safe to remove. Nothing is deleted without your confirmation.
 - **Cleaner → Docker**: shows what Docker stores and cleans build cache and unused images.
 - **Cleaner → Project builds**: a page each for Flutter, Next.js, React, Node.js, Python, Java / Kotlin, PHP, Rust and Swift, with the build folders and packages of every project. Pick projects and move them to the Trash.
+- **Cleaner → Large Files**: the largest files in your home folder, by size and age. Move the ones you choose to the Trash.
+- **Cleaner → Uninstall Apps**: removes an app together with the settings and caches it leaves in your Library. Everything goes to the Trash, so you can put it back.
 - **Cleaner → WhatsApp**: shows how much space photos, videos, voice messages and documents take, and moves those older than an age you choose to the Trash.
 - **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy. MacCare stays here after ⌘Q, so your tools and shortcuts keep working. Choose **Quit** in the menu bar window to stop it, or change this in Settings.
 
@@ -38,28 +40,34 @@ Turn each tool on or off, and change its shortcut, inside the app.
 | Screen Recorder | ⌃⌥R | Record a screen or an area with microphone, noise reduction, computer sound and camera |
 | Color Picker | ⌃⌥C | Pick any color and copy it as HEX, RGB, HSL, HSB, Flutter or SwiftUI code |
 | File Shelf | ⌃⌥D | Park files, then drag them out to move or copy |
+| Snippets | – | Type a short word such as `;mail` in any app and it becomes the text you saved, with today's date, the time or the clipboard if you like. Off until you turn it on |
 | Network Speed | – | Download and upload speed in the menu bar, today's total and the busiest apps. Off until you turn it on |
 
 ## Dev Tools
 
 <img src="docs/images/dev-tools.png" width="820" alt="Dev Tools with a card for each tool">
 
-Ten helpers on one page. They work only while you use them, except the ones you start yourself: Webhook Catcher, Site Monitor and Keep Awake.
+Thirteen helpers on one page. They work only while you use them, except the ones you start yourself: Webhook Catcher, Site Monitor, Keep Awake and public links.
 
 | Tool | What it does |
 |---|---|
-| Ports | Which server uses a port. Stop it, open it, or scan a QR code to open it on your phone |
+| Ports | Which server uses a port. Stop it, open it, scan a QR code to open it on your phone, or share it with a public link |
 | Text Toolbox | JSON, Dart and TypeScript models, JWT, Base64, URL, time, hashes, UUID and regex. Nothing leaves your Mac |
-| Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data |
+| Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data. Read the live log, browse the files of an Android phone, connect it over Wi-Fi and show its screen |
 | Projects | Your projects with branch, changes and commits to push. Open one in your editor or run its commands in Terminal |
+| Flutter Release | Raise the version in `pubspec.yaml`, see the app IDs, find the APK, AAB and IPA you built, and copy the SHA-1 and SHA-256 of your signing keys |
+| Services | Start, stop and restart Homebrew services such as PostgreSQL and Redis, and Docker containers |
+| Identity Guard | The Git name and email of every project, next to your GitHub, Firebase and Google Cloud accounts. Warns when a project uses another email than its folder should |
 | Image Tools | Smaller pictures, conversion to WebP, JPEG, PNG, HEIC and AVIF, and app icons for Flutter and Next.js |
 | Env Compare | Variables missing in an `.env` file. Shows names, never values |
-| Webhook Catcher | Receives requests on this Mac and shows headers and body |
+| Webhook Catcher | Receives requests on this Mac and shows headers and body. A public link lets services such as Stripe reach it |
 | Site Monitor | A message when a site is down or its certificate ends soon |
 | Keep Awake | No sleep during a long build or download |
-| Quick Search (⌃⌥K) | Opens any tool, project or port |
+| Quick Search (⌃⌥K) | Opens apps, files, projects, ports and every tool. Finds saved copies and snippets, works out sums, and runs small actions such as stopping a port or a service |
 
-Devices needs Xcode for simulators, and the Android SDK for emulators and phones. It does not list iPhones connected by cable.
+Devices needs Xcode for simulators, and the Android SDK for emulators and phones. It does not list iPhones connected by cable. Showing a phone's screen needs `scrcpy` (`brew install scrcpy`).
+
+Public links need `cloudflared` (`brew install cloudflared`). A link is open to anyone who has it, so it only exists while you keep it on: it ends when you stop it or quit MacCare.
 
 ## Converter
 
@@ -72,6 +80,10 @@ Works on your Mac only. The originals stay as they are, and no file is replaced 
 | Merge PDF | Several PDFs and pictures in one PDF |
 | Split PDF | Each page, chosen pages or ranges as new PDFs |
 | Excel to PDF | `.xlsx`, `.xlsm` and CSV tables as a PDF or as pictures |
+| Smaller Video | A video small enough to send, as an MP4 that plays everywhere |
+| Cut Video | One part of a video, without encoding it again |
+| Video to GIF | Up to 30 seconds of a video as a GIF |
+| Video to Sound | The sound of a video as an M4A file |
 
 MacCare draws Excel tables itself, so you do not need Excel. Text, colors, borders, merged cells and number formats are kept. Charts, pictures and conditional colors are left out. Old `.xls` files and files with a password must be saved as `.xlsx` without a password first.
 
@@ -89,16 +101,18 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 2. Open MacCare. macOS blocks it the first time, because the app is not notarized by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway** next to MacCare.
 
-**Update:** MacCare does not update itself. Download the new version and replace the old one in Applications. macOS may then ask for permissions such as Screen Recording again. If one is on but does not work, remove MacCare from that list and add it again.
+**Update:** MacCare looks for a new version once a day and shows it on the About page. **Install and Reopen** downloads it, checks that it is signed by the developer, and replaces the app. You can turn the daily check off in Settings. macOS may ask for permissions such as Screen Recording again after an update. If one is on but does not work, remove MacCare from that list and add it again.
 
-**Remove:** choose **Quit** in the MacCare menu bar window, then move MacCare to the Trash. The clipboard history is in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep it.
+**Remove:** choose **Quit** in the MacCare menu bar window, then move MacCare to the Trash. The clipboard history and your snippets are in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep them.
 
 ## Privacy
 
 - Everything happens on your Mac. MacCare has no server, no account and no analytics.
 - Clipboard history is off until you turn it on. What password managers mark as secret is never read.
 - Copy Text reads the picture in memory. It is never saved or sent.
-- MacCare uses the internet only for Site Monitor, and contacts only the addresses you add there.
+- MacCare uses the internet for three things only: Site Monitor contacts the addresses you add there, the update check asks GitHub once a day which version is the newest, and a public link runs through Cloudflare for as long as you keep it on. Nothing about you or your Mac is sent.
+- Snippets remember only the last few characters you typed, in memory, to notice a shortcut. They are never saved or sent, and macOS hides password fields from every app.
+- Identity Guard reads the names of your accounts from the settings of `git`, `gh`, `firebase` and `gcloud`. It never reads or shows their tokens.
 - What you type into Text Toolbox and what Webhook Catcher receives stays in memory and is gone when MacCare quits.
 
 ## Permissions
@@ -108,7 +122,7 @@ macOS asks for each one the first time it is needed:
 | Permission | Used for |
 |---|---|
 | Screen Recording | Screenshots, screen recording and Copy Text |
-| Accessibility | Pasting directly from the clipboard history. Without it, the item is only copied |
+| Accessibility | Pasting directly from the clipboard history, and replacing a snippet's shortcut while you type. Without it, the text is only copied |
 | Microphone, Camera | Voice and camera in recordings |
 | Full Disk Access | WhatsApp cleaning, and the Trash in Storage. Turn it on in System Settings, then reopen MacCare |
 
@@ -122,12 +136,18 @@ macOS asks for each one the first time it is needed:
 **Deleting files**
 - Only locations listed in `CleanupCatalog` can be removed. `DeletionGuard` checks this again for every item, just before removal.
 - Paths that lead through symbolic links are refused.
-- Docker is cleaned through its own command line tool, only on this Mac. Containers and volumes are never touched.
+- Docker is cleaned through its own command line tool, only on this Mac. Containers and volumes are never removed. Services can start and stop a container, nothing more.
 - Data in use is skipped, such as the cache of an open app or a project whose server is running.
 - Tool caches are deleted directly. Most items marked “Check first” go to the Trash. Go modules and the Trash itself are deleted permanently.
 
 - Project folders: a folder is listed only when a file next to it shows which tool made it. Names people also use for their own code, such as `build` and `dist`, must also be ignored by Git with no file of them tracked. This is checked again right before removing.
+- Large Files: only plain files inside the folder that was searched go to the Trash. The Library, hidden folders, `node_modules` and the inside of apps and libraries such as Photos are never searched.
+- Uninstall Apps: an app that is open is never removed. Files in the Library are only taken when they carry the app's own ID or exact name, and never when another installed app shares them. Everything goes to the Trash.
 - WhatsApp: only photos, videos, audio and documents inside its media folder can be moved to the Trash, and only while WhatsApp is closed. Databases are never touched. WhatsApp cannot always download a removed file again.
+
+**Updates**
+- A download is only installed when it carries a signature made with the developer's private key. The app holds the public half and checks it before the download is even unpacked.
+- An older version cannot replace a newer one, and the download is removed again whether the update worked or not.
 
 **Clipboard**
 - Stored in `~/Library/Application Support/MacCare/clipboard.sqlite`, readable only by you. It is not encrypted by the app; FileVault protects it.
@@ -144,9 +164,11 @@ open Package.swift      # open in Xcode
 swift test              # run the tests
 scripts/build-app.sh    # create dist/MacCare.app
 scripts/make-dmg.sh     # create the installer, dist/MacCare-<version>.dmg
-scripts/release.sh      # publish the current version on GitHub
+scripts/release.sh      # publish the current version on GitHub, signed for the app's own updates
 scripts/make-icon.sh    # redraw the app icon after changing LogoMark.swift
 ```
+
+`scripts/release.sh` signs the update with the private key in `~/.config/maccare/update-key`. `swift scripts/update-key.swift public` creates that key the first time and prints its public half, which belongs in `AppInfo.updateKey`. Keep a copy of the key somewhere safe and never commit it: without it, installed copies cannot accept your next version. In a fork, also change `AppInfo.repository`.
 
 The tests for Bangla text and WebP run once `scripts/build-ocr.sh` and `scripts/build-webp.sh` have been used.
 
@@ -170,8 +192,11 @@ Sources/
     Network/          Speed from the kernel's byte counters, and use per app
     Documents/        PDF pages to pictures, merging and splitting
     Spreadsheets/     Reads Excel and CSV files and draws them on pages
-    Ports/, TextTools/, Devices/, Projects/, Images/, Env/, Webhooks/, Sites/, Power/, Search/
+    Media/            Smaller videos, cuts, GIFs and sound, with what macOS brings along
+    Ports/, TextTools/, Devices/, Projects/, Images/, Env/, Webhooks/, Sites/, Power/, Search/,
+    Tunnels/, Services/, Flutter/, Snippets/
                       One folder per developer tool
+    Updates/          Finds a new version, checks its signature and replaces the app
     Color/, Files/, Shortcuts/
     Support/          Small shared helpers
   MacCare/            SwiftUI app

@@ -48,6 +48,9 @@ final class ClipboardMonitor {
         timer = nil
     }
 
+    /// Leaves out what is on the clipboard now, because MacCare put it there itself.
+    func skip() { lastChange = pasteboard.changeCount }
+
     func check() {
         guard pasteboard.changeCount != lastChange else { return }
         lastChange = pasteboard.changeCount

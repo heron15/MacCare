@@ -24,6 +24,9 @@ struct MenuBarView: View {
     @Environment(MonitorStore.self) private var monitor
     @Environment(ToolsStore.self) private var tools
     @Environment(AwakeStore.self) private var awake
+    @Environment(TunnelStore.self) private var tunnels
+    @Environment(UpdateStore.self) private var updates
+    @Environment(AppRouter.self) private var router
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
 
@@ -51,6 +54,26 @@ struct MenuBarView: View {
                     Label { AwakeTime() } icon: { Image(systemName: "cup.and.saucer.fill") }.help("Your Mac stays awake")
                     Spacer()
                     Button("Let It Sleep", action: awake.stop).controlSize(.small)
+                }
+            }
+            if let release = updates.available {
+                Divider()
+                HStack {
+                    Label("Version \(release.version.description) is available", systemImage: "arrow.down.circle")
+                    Spacer()
+                    Button("Show") {
+                        router.open(.section(.about))
+                        openMainWindow()
+                    }
+                    .controlSize(.small)
+                }
+            }
+            if tunnels.count > 0 {
+                Divider()
+                HStack {
+                    Label("^[\(tunnels.count) port](inflect: true) shared on the internet", systemImage: "globe").help("Anyone with the link can open it")
+                    Spacer()
+                    Button("Stop", action: tunnels.stopAll).controlSize(.small)
                 }
             }
             Divider()

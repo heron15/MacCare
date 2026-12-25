@@ -73,6 +73,81 @@ public struct DeviceService: Sendable {
         try await perform(device, android: { try android.clearData(of: app.id, on: $0) }, simulator: { try simulators.clearData(of: app.id, on: $0) })
     }
 
+    // MARK: - Log
+
+    /// Starts reading the log. With an app, only its own lines are shown.
+    public func log(of device: Device, app: DeviceApp?) -> DeviceLog {
+        if device.isAndroid {
+            DeviceLog(level: LogParser.androidLevel) { [android] in
+                guard let serial = device.serial else { throw TextToolError("\(device.name) is not running.") }
+                return try android.logCommand(of: serial, app: app?.id)
+            }
+        } else {
+            DeviceLog(level: LogParser.appleLevel) { [simulators] in try simulators.logCommand(of: device.id, app: app) }
+        }
+    }
+
+    // MARK: - Android screen and network
+
+    public var canMirror: Bool { InstalledTool.path(of: "scrcpy") != nil }
+
+    public func mirror(_ device: Device) async throws {
+        try await android(device) { try android.mirror($0) }
+    }
+
+    /// Returns the address the phone now answers on.
+    public func switchToWiFi(_ device: Device) async throws -> String {
+        try await android(device) { try android.switchToWiFi($0) }
+    }
+
+    public func connect(_ address: String) async throws {
+        try await inBackground { try android.connect(address) }
+    }
+
+    public func pair(_ address: String, code: String) async throws {
+        try await inBackground { try android.pair(address, code: code) }
+    }
+
+    public func disconnect(_ device: Device) async throws {
+        try await android(device) { try android.disconnect($0) }
+    }
+
+    // MARK: - Files
+
+    public func files(in folder: String, on device: Device) async throws -> [DeviceFile] {
+        try await android(device) { try android.files(in: folder, on: $0) }
+    }
+
+    public func send(_ file: URL, to folder: String, on device: Device) async throws {
+        try await android(device) { try android.push(file.path, to: folder, on: $0) }
+    }
+
+    /// Copies a file or folder of the device into a folder of this Mac, under a name that is still free.
+    public func save(_ path: String, from device: Device, to folder: URL) async throws -> URL {
+        try await android(device) { serial in
+            let work = FileManager.default.temporaryDirectory.appending(path: "MacCare-\(UUID().uuidString)", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: work) }
+            let copy = work.appending(path: path.lastPathComponent)
+            try android.pull(path, to: copy.path, on: serial)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            return try NewFile.move(copy, named: path.lastPathComponent, in: folder)
+        }
+    }
+
+    /// The folder of a simulator app on this Mac.
+    public func dataFolder(of app: DeviceApp, on device: Device) async throws -> URL {
+        guard !device.isAndroid else { throw TextToolError("Only simulators keep their files on this Mac.") }
+        return try await inBackground { URL(fileURLWithPath: try simulators.dataFolder(of: app.id, on: device.id)) }
+    }
+
+    private func android<T: Sendable>(_ device: Device, _ action: @escaping @Sendable (_ serial: String) throws -> T) async throws -> T {
+        try await inBackground {
+            guard device.isAndroid, let serial = device.serial else { throw TextToolError("\(device.name) is not a running Android device.") }
+            return try action(serial)
+        }
+    }
+
     private func perform<T: Sendable>(
         _ device: Device, android: @escaping @Sendable (_ serial: String) throws -> T, simulator: @escaping @Sendable (_ id: String) throws -> T
     ) async throws -> T {

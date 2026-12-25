@@ -6,8 +6,10 @@ import UniformTypeIdentifiers
 
 struct DevicesView: View {
     @Environment(DevicesStore.self) private var store
+    @State private var isConnecting = false
 
     var body: some View {
+        @Bindable var store = store
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.large) {
                 if !store.running.isEmpty {
@@ -40,6 +42,14 @@ struct DevicesView: View {
                 )
             }
         }
+        .toolbar {
+            if store.list.hasAndroidTools {
+                Button("Connect over Wi-Fi…", systemImage: "wifi") { isConnecting = true }.help("Connect an Android device in the same Wi-Fi")
+            }
+        }
+        .sheet(item: $store.logDevice) { DeviceLogView(device: $0) }
+        .sheet(item: $store.filesDevice) { DeviceFilesView(device: $0) }
+        .sheet(isPresented: $isConnecting) { NavigationStack { WirelessDeviceView() } }
         .task { await store.watch() }
     }
 
@@ -55,6 +65,7 @@ struct DevicesView: View {
             if !store.list.hasXcode { Text("Install Xcode to see iOS simulators.") }
             if !store.list.hasAndroidTools { Text("Install Android Studio to see emulators and Android phones.") }
             Text("A connected iPhone is not listed. Use Xcode for it.")
+            if store.list.hasAndroidTools, !store.service.canMirror { Text("Show Screen needs scrcpy. Install it in Terminal with: brew install scrcpy").textSelection(.enabled) }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -154,6 +165,31 @@ private struct RunningDeviceCard: View {
                     ForEach(apps) { app in Button(app.name) { clearing = app } }
                 }
                 .fixedSize()
+            }
+            .lineLimit(1)
+            HStack(spacing: Spacing.small) {
+                Button("Log", systemImage: "text.alignleft") { store.logDevice = device }
+                if device.isAndroid {
+                    Button("Files", systemImage: "folder") { store.filesDevice = device }
+                    Button("Show Screen", systemImage: "rectangle.on.rectangle") { Task { await store.mirror(device) } }
+                        .help("See and control the device in a window, with scrcpy")
+                    if device.kind == .phone {
+                        if device.isWireless {
+                            Button("Disconnect", systemImage: "wifi.slash") { Task { await store.disconnect(device) } }
+                        } else {
+                            Button("Use Wi-Fi", systemImage: "wifi") { Task { await store.switchToWiFi(device) } }
+                                .help("Connect over Wi-Fi, so the cable can be unplugged")
+                        }
+                    }
+                } else {
+                    Menu("App Folder", systemImage: "folder") {
+                        let apps = store.apps[device.id] ?? []
+                        if apps.isEmpty { Text("No apps you installed") }
+                        ForEach(apps) { app in Button(app.name) { Task { await store.openDataFolder(of: app, on: device) } } }
+                    }
+                    .fixedSize()
+                    .help("Open the files, databases and settings of an app in Finder")
+                }
             }
             .lineLimit(1)
             installArea

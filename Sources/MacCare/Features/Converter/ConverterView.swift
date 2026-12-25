@@ -5,6 +5,10 @@ import SwiftUI
 
 enum ConverterID: HubItem, CaseIterable {
     case pdfToImage, imageToPDF, mergePDF, splitPDF, sheetToPDF
+    case compressVideo, cutVideo, videoToGIF, videoToSound
+
+    static let documents: [ConverterID] = [.pdfToImage, .imageToPDF, .mergePDF, .splitPDF, .sheetToPDF]
+    static let videos: [ConverterID] = [.compressVideo, .cutVideo, .videoToGIF, .videoToSound]
 
     var id: Self { self }
 
@@ -15,6 +19,10 @@ enum ConverterID: HubItem, CaseIterable {
         case .mergePDF: "Merge PDF"
         case .splitPDF: "Split PDF"
         case .sheetToPDF: "Excel to PDF"
+        case .compressVideo: "Smaller Video"
+        case .cutVideo: "Cut Video"
+        case .videoToGIF: "Video to GIF"
+        case .videoToSound: "Video to Sound"
         }
     }
 
@@ -25,6 +33,10 @@ enum ConverterID: HubItem, CaseIterable {
         case .mergePDF: "Put several PDFs and pictures into one PDF."
         case .splitPDF: "Take pages out of a PDF, or save each page on its own."
         case .sheetToPDF: "Save Excel and CSV tables as a PDF or as pictures."
+        case .compressVideo: "Make a video small enough to send, such as a screen recording."
+        case .cutVideo: "Keep one part of a video, without losing quality."
+        case .videoToGIF: "Turn a short part of a video into a GIF that plays anywhere."
+        case .videoToSound: "Save the sound of a video as an audio file."
         }
     }
 
@@ -35,6 +47,10 @@ enum ConverterID: HubItem, CaseIterable {
         case .mergePDF: "doc.on.doc"
         case .splitPDF: "scissors"
         case .sheetToPDF: "tablecells"
+        case .compressVideo: "arrow.down.right.and.arrow.up.left"
+        case .cutVideo: "timeline.selection"
+        case .videoToGIF: "photo.stack"
+        case .videoToSound: "waveform"
         }
     }
 
@@ -45,6 +61,10 @@ enum ConverterID: HubItem, CaseIterable {
         case .mergePDF: .indigo
         case .splitPDF: .orange
         case .sheetToPDF: .green
+        case .compressVideo: .blue
+        case .cutVideo: .purple
+        case .videoToGIF: .teal
+        case .videoToSound: .brown
         }
     }
 
@@ -56,6 +76,10 @@ enum ConverterID: HubItem, CaseIterable {
         case .mergePDF: "combine join documents"
         case .splitPDF: "extract pages separate"
         case .sheetToPDF: "convert xlsx csv spreadsheet table image"
+        case .compressVideo: "compress shrink reduce mp4 mov hevc 720p 1080p recording"
+        case .cutVideo: "trim clip shorten mp4 mov"
+        case .videoToGIF: "convert animation animated mp4 mov"
+        case .videoToSound: "extract audio m4a music voice"
         }
     }
 }
@@ -65,13 +89,21 @@ struct ConverterView: View {
     @Environment(ConverterStore.self) private var store
 
     var body: some View {
-        HubView(title: AppSection.converter.title, sections: [HubSection(items: ConverterID.allCases)], selection: Bindable(router).converterPage, badge: badge) { page in
+        HubView(
+            title: AppSection.converter.title,
+            sections: [HubSection(title: "Documents", items: ConverterID.documents), HubSection(title: "Video", items: ConverterID.videos)],
+            selection: Bindable(router).converterPage, badge: badge
+        ) { page in
             switch page {
             case .pdfToImage: PDFToImageView()
             case .imageToPDF: CombineView(store: store.pictures, isForPictures: true)
             case .mergePDF: CombineView(store: store.merge, isForPictures: false)
             case .splitPDF: SplitPDFView()
             case .sheetToPDF: SheetToPDFView()
+            case .compressVideo: CompressVideoView()
+            case .cutVideo: CutVideoView()
+            case .videoToGIF: VideoToGIFView()
+            case .videoToSound: VideoToSoundView()
             }
         }
     }
@@ -84,6 +116,10 @@ struct ConverterView: View {
         case .mergePDF: store.merge.isWorking
         case .splitPDF: store.splits.isWorking
         case .sheetToPDF: store.sheets.isWorking
+        case .compressVideo: store.videos.isWorking
+        case .cutVideo: store.cuts.isWorking
+        case .videoToGIF: store.gifs.isWorking
+        case .videoToSound: store.sounds.isWorking
         }
         return isWorking ? HubBadge(text: "Working", status: .good) : nil
     }

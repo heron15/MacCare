@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.2.0
+
+**MacCare updates itself**
+- It looks for a new version once a day and shows it on the About page. One click downloads it, checks that it comes from the developer, and replaces the app. Turn the daily check off in Settings.
+
+**Quick Search** (⌃⌥K) finds much more:
+- Apps, files and folders, your saved copies and your snippets.
+- Sums: type `1,200 * 15%` and press Return to copy the result.
+- Actions: stop a port, share it, start or stop a service, turn the display off, show hidden files in Finder, restart Finder or the Dock.
+
+**Snippets**, a new tool
+- Type a short word such as `;mail` in any app and it becomes the text you saved for it. A snippet can include today's date, the time and the clipboard. Off until you turn it on.
+
+**Dev Tools**
+- **Share a port**: a public `https` link for a local server or the Webhook Catcher, to show a client or to receive real webhooks. Uses `cloudflared`, and ends when you stop it or quit MacCare.
+- **Services**: start, stop and restart Homebrew services such as PostgreSQL and Redis, and Docker containers.
+- **Identity Guard**: which Git name and email each project uses, next to your GitHub, Firebase and Google Cloud accounts. Set the email a folder of projects should use, and fix a wrong one with a click.
+- **Flutter Release**: raise the version in `pubspec.yaml`, see the app IDs, find the APK, AAB and IPA you built, and copy the SHA-1 and SHA-256 of your signing keys.
+- **Devices**: a live log with search and levels, the files of an Android phone, Android over Wi-Fi, the phone's screen on your Mac (with `scrcpy`), and the data folder of a simulator app.
+
+**Cleaner**
+- **Large Files**: the files that take the most space in your home folder, by size and age. Move the ones you choose to the Trash.
+- **Uninstall Apps**: remove an app together with the settings and caches it leaves behind. Everything goes to the Trash.
+
+**Converter**
+- **Video**: make a video smaller, cut a part out without losing quality, turn a part into a GIF, or save the sound.
+
 ## 1.1.0
 
 **Dev Tools**, a new page with ten helpers for developers:

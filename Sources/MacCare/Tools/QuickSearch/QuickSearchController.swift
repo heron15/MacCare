@@ -11,29 +11,42 @@ struct SearchItem: Identifiable {
     let kind: String
     let symbol: String
     var keywords = ""
+    /// A file or app whose own icon is shown in place of the symbol.
+    var iconPath: String?
     let open: @MainActor () -> Void
 }
 
-/// The search window that opens with a shortcut.
+/// Where Quick Search gets its items from.
+struct SearchSources {
+    /// Known without looking anything up.
+    let ready: @MainActor () -> [SearchItem]
+    /// Take a moment to read, such as apps and ports. Each list is added when it arrives.
+    let slow: [@MainActor () async -> [SearchItem]]
+    /// Looked up for the typed text, such as files.
+    let typed: @MainActor (String) async -> [SearchItem]
+}
+
+/// The search window that opens with a shortcut. Nothing is kept or looked up while it is closed.
 @MainActor
 @Observable
 final class QuickSearchController {
     private static let maximumResults = 40
+    /// Typing a word fires one lookup, not one per letter.
+    private static let typingPause = Duration.milliseconds(180)
 
-    var query = "" { didSet { if query != oldValue { search() } } }
+    var query = "" { didSet { if query != oldValue { search(); find() } } }
     private(set) var results: [SearchItem] = []
     var selectedID: SearchItem.ID?
 
-    /// What can be found right away, and what takes a moment to read, such as ports.
-    @ObservationIgnored private let items: () -> [SearchItem]
-    @ObservationIgnored private let slowItems: () async -> [SearchItem]
+    @ObservationIgnored private let sources: SearchSources
     @ObservationIgnored private var all: [SearchItem] = []
+    @ObservationIgnored private var found: [SearchItem] = []
     @ObservationIgnored private var panel: FloatingPanel?
     @ObservationIgnored private var loading: Task<Void, Never>?
+    @ObservationIgnored private var finding: Task<Void, Never>?
 
-    init(items: @escaping () -> [SearchItem], slowItems: @escaping () async -> [SearchItem]) {
-        self.items = items
-        self.slowItems = slowItems
+    init(sources: SearchSources) {
+        self.sources = sources
     }
 
     func toggle() {
@@ -44,9 +57,11 @@ final class QuickSearchController {
         guard let panel else { return }
         self.panel = nil
         loading?.cancel()
+        finding?.cancel()
         panel.onResignKey = nil
         panel.close()
         all = []
+        found = []
         results = []
     }
 
@@ -56,18 +71,22 @@ final class QuickSearchController {
     }
 
     private func open() {
-        all = items()
+        all = sources.ready()
         query = ""
         search()
         loading = Task {
-            let more = await slowItems()
-            guard !Task.isCancelled else { return }
-            all += more
-            search(keepsSelection: true)
+            await withTaskGroup(of: [SearchItem].self) { group in
+                for source in sources.slow { group.addTask { await source() } }
+                for await more in group {
+                    guard !Task.isCancelled else { return }
+                    all += more
+                    search(keepsSelection: true)
+                }
+            }
         }
-        let panel = FloatingPanel(size: CGSize(width: 560, height: 400))
+        let panel = FloatingPanel(size: CGSize(width: 600, height: 420))
         panel.setContent(QuickSearchView().environment(self))
-        panel.setContentSize(CGSize(width: 560, height: 400))
+        panel.setContentSize(CGSize(width: 600, height: 420))
         panel.onKeyDown = { [weak self] in self?.handle($0) ?? false }
         panel.onEscape = { [weak self] in self?.close() }
         panel.onResignKey = { [weak self] in self?.close() }
@@ -77,13 +96,45 @@ final class QuickSearchController {
         panel.makeKeyAndOrderFront(nil)
     }
 
+    private var text: String { query.trimmingCharacters(in: .whitespaces) }
+
     private func search(keepsSelection: Bool = false) {
-        let query = query.trimmingCharacters(in: .whitespaces)
-        results = query.isEmpty ? Array(all.prefix(Self.maximumResults)) : all
-            .compactMap { item in SearchRanking.score(query, name: item.title, keywords: "\(item.kind) \(item.keywords)").map { (item, $0) } }
+        let text = text
+        var new: [SearchItem] = []
+        if let value = Calculator.result(of: text) {
+            let plain = Calculator.plain(value)
+            new.append(SearchItem(id: "calculation", title: "= \(Calculator.readable(value))", kind: "Copy", symbol: "equal.circle") {
+                Pasteboard.copy(plain)
+                Toast.shared.show("Copied \(plain)")
+            })
+        }
+        new += text.isEmpty ? Array(all.prefix(Self.maximumResults)) : all
+            .compactMap { item in SearchRanking.score(text, name: item.title, keywords: "\(item.kind) \(item.keywords)").map { (item, $0) } }
             .sorted { $0.1 > $1.1 }
             .prefix(Self.maximumResults).map(\.0)
+        results = new + found
         if !keepsSelection || !results.contains(where: { $0.id == selectedID }) { selectedID = results.first?.id }
+    }
+
+    /// Looks up what depends on the text. The last answer stays in the list until the next one is there, so the rows do not blink.
+    private func find() {
+        finding?.cancel()
+        let text = text
+        guard text.count >= 2 else {
+            if !found.isEmpty {
+                found = []
+                search()
+            }
+            return
+        }
+        finding = Task {
+            try? await Task.sleep(for: Self.typingPause)
+            guard !Task.isCancelled else { return }
+            let new = await sources.typed(text)
+            guard !Task.isCancelled else { return }
+            found = new
+            search(keepsSelection: true)
+        }
     }
 
     private func handle(_ event: NSEvent) -> Bool {

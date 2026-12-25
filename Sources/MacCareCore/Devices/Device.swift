@@ -20,13 +20,17 @@ public struct Device: Sendable, Equatable, Identifiable {
     let serial: String?
 
     public var isAndroid: Bool { kind != .simulator }
+    /// An Android device reached over the network, not over a cable.
+    public var isWireless: Bool { serial?.contains(":") == true }
     /// Phones are switched on and off by hand.
     public var canStartAndStop: Bool { kind != .phone }
 }
 
-public struct DeviceApp: Sendable, Equatable, Identifiable {
+public struct DeviceApp: Sendable, Equatable, Identifiable, Hashable {
     public let id: String
     public let name: String
+    /// How the running app is called in the log of a simulator.
+    var process: String?
 }
 
 public enum DeviceAppearance: Sendable, CaseIterable { case light, dark }
