@@ -1,6 +1,6 @@
 cask "maccare" do
-  version "1.2.1"
-  sha256 "6d1b6057bdd3dbcfac996a82d9bba2bdc6f3561e2c4cc39e0c3d20402753172a"
+  version "1.3.0"
+  sha256 "0b2c7162107e360c5d168e237ef61fc3863c253b268c01d5edf1f2ffdda5822e"
 
   url "https://github.com/heron15/MacCare/releases/download/v#{version}/MacCare.dmg"
   name "MacCare"
