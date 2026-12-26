@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The page of a tool now shows the **Allow…** button whenever a permission is missing. Before, the button could stay hidden, so Snippets waited for the Accessibility permission without saying how to give it.
+
 ## 1.2.0
 
 **MacCare updates itself**

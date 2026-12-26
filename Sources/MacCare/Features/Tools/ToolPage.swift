@@ -7,6 +7,8 @@ import SwiftUI
 struct ToolPage: View {
     let tool: ToolID
     @Environment(ToolsStore.self) private var tools
+    /// Permissions of this tool that macOS has not given yet.
+    @State private var missing: [Permission] = []
 
     var body: some View {
         Form {
@@ -16,7 +18,7 @@ struct ToolPage: View {
                     Text(tool.summary)
                 }
                 .toggleStyle(.switch)
-                ForEach(tool.permissions, id: \.self) { PermissionNotice(permission: $0) }
+                ForEach(missing, id: \.self) { PermissionNotice(permission: $0) }
             }
             if !tool.actions.isEmpty {
                 Section("Shortcuts") {
@@ -45,6 +47,15 @@ struct ToolPage: View {
         }
         .formStyle(.grouped)
         .navigationTitle(tool.title)
+        .task {
+            // The user gives a permission in System Settings, which sends no notification. The page is always there to
+            // look again, which a notice that is not shown could not do.
+            while !Task.isCancelled {
+                let new = tool.permissions.filter { !$0.isGranted }
+                if new != missing { missing = new }
+                try? await Task.sleep(for: .seconds(2), tolerance: .seconds(1))
+            }
+        }
         // A new page must not keep the state of the previous tool.
         .id(tool)
     }

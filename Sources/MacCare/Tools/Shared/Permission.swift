@@ -55,27 +55,15 @@ enum Permission {
     }
 }
 
-/// Shown only while a permission is missing.
+/// Says what a missing permission is for, with a button that asks for it.
 struct PermissionNotice: View {
     let permission: Permission
-    @State private var isGranted = true
 
     var body: some View {
-        Group {
-            if !isGranted {
-                HStack {
-                    Label(permission.explanation, systemImage: "lock").fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Button("Allow…") { Task { await permission.request(); isGranted = permission.isGranted } }
-                }
-            }
-        }
-        .task {
-            // The user grants it in System Settings, which sends no notification.
-            while !Task.isCancelled {
-                isGranted = permission.isGranted
-                try? await Task.sleep(for: .seconds(2))
-            }
+        HStack {
+            Label(permission.explanation, systemImage: "lock").fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button("Allow…") { Task { await permission.request() } }
         }
     }
 }
