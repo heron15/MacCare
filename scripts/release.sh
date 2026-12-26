@@ -1,6 +1,7 @@
 #!/bin/bash
 # Publishes the version in Info.plist as a GitHub release, with MacCare.dmg for people and MacCare.zip for the app's own updates.
 # Raise CFBundleShortVersionString, describe the version in CHANGELOG.md, commit and push first.
+# Afterwards it points the Homebrew cask at the new version and pushes that as its own commit.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,3 +30,11 @@ mv "$work/MacCare-$version.dmg" "$work/MacCare.dmg"
 swift scripts/update-key.swift sign "$work/MacCare.zip" > "$work/MacCare.zip.sig"
 
 gh release create "v$version" "$work/MacCare.dmg" "$work/MacCare.zip" "$work/MacCare.zip.sig" --target "$(git rev-parse HEAD)" --title "MacCare $version" --notes "$notes"
+
+# Homebrew installs the same disk image and checks it against this number, so the cask follows every release.
+sum="$(shasum -a 256 "$work/MacCare.dmg" | cut -d' ' -f1)"
+sed -i '' -e "s/^  version \".*\"/  version \"$version\"/" -e "s/^  sha256 \".*\"/  sha256 \"$sum\"/" Casks/maccare.rb
+if [ -n "$(git status --porcelain Casks/maccare.rb)" ]; then
+    git commit --quiet -m "Update the Homebrew cask to $version" Casks/maccare.rb
+    git push --quiet origin HEAD:main
+fi

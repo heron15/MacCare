@@ -4,9 +4,11 @@
 
 # MacCare
 
-**See what your Mac is doing, free up storage safely, and keep everyday tools one shortcut away.**
+**One free app that looks after your Mac and keeps the small tools you reach for every day one shortcut away.**
 
-Free and open source. A native Mac app with no account, no ads and no tracking.
+Clean up storage safely, see what is running, and stop installing a separate app for the clipboard, screenshots, text from the screen, snippets, video and PDF conversion, and your developer chores.
+
+Free and open source · No account, no ads, no tracking · Native, small and quiet
 
 ### [Download for Mac](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg)
 
@@ -15,6 +17,27 @@ macOS 15 or later · Apple silicon (M1 or newer) · [All versions](https://githu
 <img src="docs/images/overview.png" width="820" alt="Overview with CPU, memory, storage, heat and battery">
 
 </div>
+
+Or install it with [Homebrew](https://brew.sh):
+
+```bash
+brew tap heron15/maccare https://github.com/heron15/MacCare
+brew trust heron15/maccare     # newer versions of Homebrew ask for this once
+brew install --cask maccare
+```
+
+## What is inside
+
+| You want to | MacCare has |
+|---|---|
+| Get space back | **Cleaner**: caches, build folders of your projects, large files, apps with everything they leave behind, Docker and WhatsApp media. Nothing is removed without your confirmation |
+| Know why your Mac is slow or hot | **Overview** and **Processes**, with a plain sentence for everything that runs |
+| Find or start anything | **Quick Search** (⌃⌥K): apps, files, projects, ports, saved copies and snippets. It also works out sums |
+| Copy, capture and type less | **Clipboard** history, **Screenshot**, **Screen Recorder**, **Copy Text** from the screen in English and Bangla, **Color Picker**, **File Shelf** and **Snippets** |
+| Convert a file | **Converter**: PDFs, pictures, Excel tables and videos, without uploading them anywhere |
+| Get developer chores done | **Dev Tools**: ports, devices and their logs, Flutter releases, services, public links, Git identities, JSON and more |
+
+It is one native app of about 30 MB. Tools work only while you use them, and MacCare updates itself when you ask it to.
 
 ## Look after your Mac
 
@@ -97,7 +120,7 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 
 ## Install
 
-1. [Download MacCare.dmg](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg), open it and drag MacCare to Applications.
+1. [Download MacCare.dmg](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg), open it and drag MacCare to Applications. Or use the Homebrew lines at the top of this page.
 2. Open MacCare. macOS blocks it the first time, because the app is not notarized by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway** next to MacCare.
 
@@ -207,6 +230,7 @@ Sources/
     Features/         One folder per screen
     Tools/            One folder per tool, plus shared panels, shortcuts and permissions
 Helpers/              Small programs that read Bangla and write WebP, run by the app only while they are needed
+Casks/                The Homebrew cask. `scripts/release.sh` points it at each new version
 Tests/MacCareCoreTests/
 ```
 
