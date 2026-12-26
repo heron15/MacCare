@@ -62,7 +62,7 @@ Turn each tool on or off, and change its shortcut, inside the app.
 | Copy Text | ⌃⌥T | Select any area to copy the text in it, also from pictures and videos. Reads English and Bangla |
 | Screen Recorder | ⌃⌥R | Record a screen or an area with microphone, noise reduction, computer sound and camera |
 | Color Picker | ⌃⌥C | Pick any color and copy it as HEX, RGB, HSL, HSB, Flutter or SwiftUI code |
-| File Shelf | ⌃⌥D | Park files, then drag them out to move or copy |
+| File Shelf | ⌃⌥D | Shake a file while you drag it and the shelf opens next to it. Park files there, then drag them out to move or copy |
 | Snippets | – | Type a short word such as `;mail` in any app and it becomes the text you saved, with today's date, the time or the clipboard if you like. Off until you turn it on |
 | Network Speed | – | Download and upload speed in the menu bar, today's total and the busiest apps. Off until you turn it on |
 
@@ -77,8 +77,7 @@ Thirteen helpers on one page. They work only while you use them, except the ones
 | Ports | Which server uses a port. Stop it, open it, scan a QR code to open it on your phone, or share it with a public link |
 | Text Toolbox | JSON, Dart and TypeScript models, JWT, Base64, URL, time, hashes, UUID and regex. Nothing leaves your Mac |
 | Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data. Read the live log, browse the files of an Android phone, connect it over Wi-Fi and show its screen |
-| Projects | Your projects with branch, changes and commits to push. Open one in your editor or run its commands in Terminal |
-| Flutter Release | Raise the version in `pubspec.yaml`, see the app IDs, find the APK, AAB and IPA you built, and copy the SHA-1 and SHA-256 of your signing keys |
+| Projects | Your projects with branch, changes and commits to push, filtered by what they are made with. Open one in your editor or run its commands in Terminal. For Flutter apps also: run on a device, build the APK, AAB or IPA and find the finished files, raise the version in `pubspec.yaml`, and copy the app IDs and the SHA-1 and SHA-256 of your signing keys |
 | Services | Start, stop and restart Homebrew services such as PostgreSQL and Redis, and Docker containers |
 | Identity Guard | The Git name and email of every project, next to your GitHub, Firebase and Google Cloud accounts. Warns when a project uses another email than its folder should |
 | Image Tools | Smaller pictures, conversion to WebP, JPEG, PNG, HEIC and AVIF, and app icons for Flutter and Next.js |

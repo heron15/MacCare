@@ -45,7 +45,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         case .textCapture: "Select any part of the screen and copy the text in it, also from pictures and videos. Everything stays on this Mac."
         case .recorder: "Record a screen or an area with your voice, computer sound and camera."
         case .colorPicker: "Pick any color on screen and copy its code."
-        case .shelf: "Park files here while you find where they should go, then move or copy them."
+        case .shelf: "Shake a file while you drag it, and the shelf opens. Park files on it while you find where they should go."
         case .networkSpeed: "Shows download and upload speed in the menu bar. Click it to see which apps use the network."
         case .snippets: "Type a short word such as ;mail in any app, and it becomes the text you saved for it."
         case .quickSearch: "Press the shortcut anywhere and type a few letters to open an app, file, project or tool, find a copy, or work out a sum."

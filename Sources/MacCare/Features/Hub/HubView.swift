@@ -83,11 +83,7 @@ private struct HubCard<Item: HubItem>: View {
 
     var body: some View {
         HStack(spacing: Spacing.small) {
-            Image(systemName: item.symbol)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(item.tint.gradient, in: .rect(cornerRadius: 7))
+            IconTile(symbol: item.symbol, tint: item.tint, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title).font(.body.weight(.medium)).lineLimit(1)
                 if let badge { StatusLabel(text: badge.text, status: badge.status) }

@@ -8,7 +8,22 @@ import Observation
 @MainActor
 @Observable
 final class ProjectsStore {
+    enum Filter: Hashable {
+        case all, kind(ProjectKind)
+        /// Repositories without a file that shows what they are made with.
+        case other
+
+        func includes(_ project: Project) -> Bool {
+            switch self {
+            case .all: true
+            case let .kind(kind): project.kinds.contains(kind)
+            case .other: project.kinds.isEmpty
+            }
+        }
+    }
+
     private static let editorPreference = Preference(key: "projects.editor", defaultValue: "")
+    private static let selectionPreference = Preference(key: "projects.selection", defaultValue: "")
     private static let parallelChecks = 4
 
     private(set) var projects: [Project] = []
@@ -16,6 +31,9 @@ final class ProjectsStore {
     private(set) var isLoading = false
     private(set) var hasLoaded = false
     private(set) var editors: [Editors.Editor] = []
+    var filter: Filter = .all
+    /// The project shown on the right.
+    var selection: Project.ID { didSet { Self.selectionPreference.save(selection) } }
     var editorID: String { didSet { Self.editorPreference.save(editorID) } }
 
     @ObservationIgnored private let settings: SettingsStore
@@ -24,10 +42,16 @@ final class ProjectsStore {
     init(settings: SettingsStore) {
         self.settings = settings
         editorID = Self.editorPreference.load()
+        selection = Self.selectionPreference.load()
     }
 
     var editor: Editors.Editor? { editors.first { $0.id == editorID } ?? editors.first }
     var hasFolders: Bool { !settings.projectRoots.isEmpty }
+
+    /// Only what the user's projects really use.
+    var filters: [Filter] {
+        [.all] + Set(projects.flatMap(\.kinds)).sorted().map(Filter.kind) + (projects.contains { $0.kinds.isEmpty } ? [.other] : [])
+    }
 
     func needsAttention(_ project: Project) -> Bool {
         guard let status = statuses[project.id] else { return false }
@@ -41,6 +65,7 @@ final class ProjectsStore {
         editors = Editors.installed()
         projects = await ProjectFinder(roots: settings.projectRoots).find()
         hasLoaded = true
+        if !filters.contains(filter) { filter = .all }
         statuses = statuses.filter { entry in projects.contains { $0.id == entry.key } }
 
         // A few at a time, so a folder full of projects does not start dozens of programs at once.

@@ -25,6 +25,33 @@ public struct FlutterArtifact: Sendable, Equatable, Identifiable {
     public var id: String { path }
 }
 
+/// Where `flutter run` starts an app.
+public struct FlutterTarget: Sendable, Hashable, Identifiable {
+    /// What Flutter calls the device.
+    public let id: String
+    public let name: String
+
+    public static let mac = FlutterTarget(id: "macos", name: "This Mac")
+    public static let chrome = FlutterTarget(id: "chrome", name: "Chrome")
+
+    /// Flutter picks the device itself, or asks in Terminal when there are several.
+    public static let automaticCommand = "flutter run"
+
+    init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+
+    /// Nil while the device cannot run an app.
+    public init?(device: Device) {
+        guard device.state == .ready else { return nil }
+        self.init(id: device.serial ?? device.id, name: device.name)
+    }
+
+    /// What to run in the project folder.
+    public var command: String { "flutter run -d \(AndroidClient.quoted(id))" }
+}
+
 /// What a Flutter project says about its next release.
 public struct FlutterProjectInfo: Sendable, Equatable {
     public var name: String?
@@ -33,6 +60,8 @@ public struct FlutterProjectInfo: Sendable, Equatable {
     public var androidID: String?
     public var iosID: String?
     public var artifacts: [FlutterArtifact] = []
+    /// Places on this Mac the app can run without a phone or simulator.
+    public var localTargets: [FlutterTarget] = []
 
     public init() {}
 }
@@ -93,6 +122,7 @@ public struct FlutterReleaseReader: Sendable {
             .compactMap { try? String(contentsOfFile: folder + "/android/app/" + $0, encoding: .utf8) }.compactMap(androidID).first
         info.iosID = (try? String(contentsOfFile: folder + "/ios/Runner.xcodeproj/project.pbxproj", encoding: .utf8)).flatMap(iosID)
         info.artifacts = artifacts(in: folder)
+        info.localTargets = [(FlutterTarget.mac, "macos"), (.chrome, "web")].filter { FileManager.default.fileExists(atPath: folder + "/" + $0.1) }.map(\.0)
         return info
     }
 

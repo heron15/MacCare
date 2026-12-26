@@ -63,7 +63,7 @@ final class ToolCoordinator {
                 Task { await recorder.stop() }
             }
         case .textCapture: if isOn { texts.prepareAfterUpdate() } else { texts.stop() }
-        case .shelf: if !isOn { shelf.closePanel() }
+        case .shelf: shelf.setActive(isOn)
         case .snippets: snippets.setActive(isOn)
         case .networkSpeed:
             networkItem.setVisible(isOn)

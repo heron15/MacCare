@@ -11,6 +11,9 @@ enum AppSection: Hashable, Identifiable {
     static let care: [AppSection] = [.overview, .processes, .cleaner]
     static let tools: [AppSection] = ToolID.sidebar.map(AppSection.tool) + [.devTools, .converter]
 
+    /// In the order of the sidebar.
+    static let all: [AppSection] = care + tools + [.about]
+
     var id: Self { self }
 
     var title: String {
@@ -63,6 +66,31 @@ final class AppRouter {
     var cleanerPage: CleanerID?
     var converterPage: ConverterID?
     var devTool: DevToolID?
+
+    /// Whether the current section shows one of its inner pages instead of its first page.
+    var isInnerPageOpen: Bool {
+        switch section {
+        case .cleaner: cleanerPage != nil
+        case .converter: converterPage != nil
+        case .devTools: devTool != nil
+        case .overview, .processes, .about, .tool: false
+        }
+    }
+
+    /// A click in the sidebar. Another section opens where it was left; the section that is already open goes back
+    /// to its first page, as in the App Store and other Mac apps.
+    func select(_ section: AppSection) {
+        guard section == self.section else {
+            self.section = section
+            return
+        }
+        switch section {
+        case .cleaner: cleanerPage = nil
+        case .converter: converterPage = nil
+        case .devTools: devTool = nil
+        case .overview, .processes, .about, .tool: break
+        }
+    }
 
     func open(_ destination: AppDestination) {
         switch destination {

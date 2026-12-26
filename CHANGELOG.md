@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- **Projects** and **Flutter Release** are now one page. Choose a project to run it, build it, raise its version or copy its signing keys. Filters at the top show only the kinds of projects you have, such as Flutter or Node.js.
+- **File Shelf** opens when you shake a file while you drag it, and closes again if you drop the file somewhere else. Finished Flutter builds can be dragged straight from their project, also to the shelf.
+- A new look for the sidebar. A click on the section that is already open goes back to its first page.
+
 ## 1.2.1
 
 - The page of a tool now shows the **Allow…** button whenever a permission is missing. Before, the button could stay hidden, so Snippets waited for the Accessibility permission without saying how to give it.

@@ -9,20 +9,24 @@ import SwiftUI
 struct FileDragSource: NSViewRepresentable {
     let files: [URL]
     let mode: TransferMode
+    /// Opens when the files are shaken, and can take them. Nil for files that are already on it.
+    var shelf: ShelfStore?
     /// Called with the files once another app has accepted them.
-    let onDropped: ([URL]) -> Void
+    var onDropped: ([URL]) -> Void = { _ in }
 
     func makeNSView(context: Context) -> DragView { DragView() }
 
     func updateNSView(_ view: DragView, context: Context) {
         view.files = files
         view.mode = mode
+        view.shelf = shelf
         view.onDropped = onDropped
     }
 
     final class DragView: NSView, NSDraggingSource {
         var files: [URL] = []
         var mode = TransferMode.move
+        weak var shelf: ShelfStore?
         var onDropped: ([URL]) -> Void = { _ in }
         private var isDragging = false
 
@@ -48,14 +52,18 @@ struct FileDragSource: NSViewRepresentable {
         }
 
         func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
-            guard context == .outsideApplication else { return [] }
+            guard context == .outsideApplication else { return shelf == nil ? [] : .copy }
             // Apps such as Mail only accept copies, so copying stays possible in move mode.
             // Finder chooses to move when both are offered on the same disk.
             return mode == .move ? [.move, .copy, .generic] : .copy
         }
 
+        // macOS does not tell an app about the mouse in general while it is the one that drags.
+        func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) { shelf?.dragMoved(to: screenPoint) }
+
         func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
             isDragging = false
+            shelf?.dragEnded()
             if !operation.isEmpty { onDropped(files) }
         }
     }

@@ -20,7 +20,7 @@ final class DevToolStores {
     let tunnels = TunnelStore()
     let services = ServicesStore()
     let identity: IdentityStore
-    let flutter: FlutterReleaseStore
+    let flutter = FlutterReleaseStore()
 
     init(settings: SettingsStore, notifications: NotificationService, screenshotFolder: @escaping () -> String) {
         devices = DevicesStore(screenshotFolder: screenshotFolder)
@@ -29,6 +29,5 @@ final class DevToolStores {
         projects = ProjectsStore(settings: settings)
         sites = SiteStore(notifications: notifications)
         identity = IdentityStore(settings: settings)
-        flutter = FlutterReleaseStore(settings: settings)
     }
 }

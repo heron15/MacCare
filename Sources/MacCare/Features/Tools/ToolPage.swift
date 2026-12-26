@@ -127,6 +127,10 @@ private struct ShelfSettingsSection: View {
     var body: some View {
         @Bindable var shelf = shelf
         Section {
+            Toggle(isOn: $shelf.opensOnShake) {
+                Text("Open when I shake a file")
+                Text("Drag a file and move it quickly from side to side.")
+            }
             Picker("When dragged out", selection: $shelf.mode) {
                 Text("Move files").tag(TransferMode.move)
                 Text("Copy files").tag(TransferMode.copy)

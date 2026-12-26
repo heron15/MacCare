@@ -232,6 +232,20 @@ struct FlutterReleaseTests {
         #expect(artifacts.first { $0.kind == .apk }?.size == 2000)
     }
 
+    @Test func findsWhereAnAppCanRun() throws {
+        let home = try TemporaryHome()
+        try home.folder("app/macos")
+        #expect(FlutterReleaseReader.read(home.path + "/app").localTargets == [.mac])
+        #expect(FlutterTarget.mac.command == "flutter run -d 'macos'")
+
+        func device(_ state: Device.State, serial: String?) -> Device {
+            Device(id: "Pixel_9", name: "Pixel 9", detail: "", kind: .emulator, state: state, serial: serial)
+        }
+        // Flutter knows a running emulator by its serial number, not by its name.
+        #expect(FlutterTarget(device: device(.ready, serial: "emulator-5554"))?.id == "emulator-5554")
+        #expect(FlutterTarget(device: device(.off, serial: nil)) == nil)
+    }
+
     @Test func readsKeyFingerprints() {
         let output = """
         Alias name: androiddebugkey

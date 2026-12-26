@@ -34,7 +34,7 @@ extension AppEnvironment {
         let devTools = DevToolID.allCases.map { page(.devTool($0), kind: "Dev Tool", symbol: $0.symbol, keywords: $0.keywords) }
         let cleaners = (CleanerID.general + CleanerID.projects).map { page(.cleaner($0), kind: "Cleaner", symbol: $0.symbol, keywords: "clean delete space build") }
         let converters = ConverterID.allCases.map { page(.converter($0), kind: "Converter", symbol: $0.symbol, keywords: $0.keywords) }
-        let sections = (AppSection.care + AppSection.tools + [.about]).map { page(.section($0), kind: "Page", symbol: $0.symbol) }
+        let sections = AppSection.all.map { page(.section($0), kind: "Page", symbol: $0.symbol) }
         let system = SystemAction.allCases.map { action in
             SearchItem(id: "system-\(action.rawValue)", title: action.title, kind: "Mac", symbol: action.symbol, keywords: action.keywords) {
                 Task { if let message = await action.perform() { Toast.shared.show(message) } }
