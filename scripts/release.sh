@@ -12,6 +12,7 @@ notes="$(awk -v title="## $version" '$0 == title { found = 1; next } /^## / { fo
 [ -n "$notes" ] || { echo "Describe $version in CHANGELOG.md first." >&2; exit 1; }
 [ "$(swift scripts/update-key.swift public 2>/dev/null)" = "$(sed -n 's/.*static let updateKey = "\(.*\)".*/\1/p' Sources/MacCare/Features/About/AppInfo.swift)" ] \
     || { echo "The key in ~/.config/maccare/update-key does not match updateKey in AppInfo.swift." >&2; exit 1; }
+[ -f "${MACCARE_CERTIFICATE:-$HOME/.config/maccare/signing.p12}" ] || { echo "The certificate for releases is missing. See scripts/signing-certificate.sh." >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "Commit your changes first." >&2; exit 1; }
 git fetch --quiet origin
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "HEAD must match origin/main. Push or pull first." >&2; exit 1; }
@@ -20,9 +21,9 @@ swift test --scratch-path "${SCRATCH_DIR:-$root/.build}"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-# Signed without a certificate, because a development certificate would publish your email address.
+# Signed with the certificate of signing-certificate.sh. A development certificate would publish your email address.
 # The zip holds the same app. Installed copies update themselves from it, without opening a disk image.
-SIGN_IDENTITY=- OUTPUT_DIR="$work" ARCHIVE="$work/MacCare.zip" scripts/make-dmg.sh
+SIGN_IDENTITY= OUTPUT_DIR="$work" ARCHIVE="$work/MacCare.zip" scripts/make-dmg.sh
 # The name stays the same so that the "latest" download link always works.
 mv "$work/MacCare-$version.dmg" "$work/MacCare.dmg"
 

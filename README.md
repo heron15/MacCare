@@ -123,7 +123,7 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 2. Open MacCare. macOS blocks it the first time, because the app is not notarized by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway** next to MacCare.
 
-**Update:** MacCare looks for a new version once a day and shows it on the About page. **Install and Reopen** downloads it, checks that it is signed by the developer, and replaces the app. You can turn the daily check off in Settings. macOS may ask for permissions such as Screen Recording again after an update. If one is on but does not work, remove MacCare from that list and add it again.
+**Update:** MacCare looks for a new version once a day and shows it on the About page. **Install and Reopen** downloads it, checks that it is signed by the developer, and replaces the app. You can turn the daily check off in Settings. Permissions such as Screen Recording stay after an update. Only the step from 1.4.1 or older needs them once more: remove MacCare from each list in **Privacy & Security** and add it again.
 
 **Remove:** choose **Quit** in the MacCare menu bar window, then move MacCare to the Trash. The clipboard history and your snippets are in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep them.
 
@@ -192,11 +192,13 @@ scripts/make-icon.sh    # redraw the app icon after changing LogoMark.swift
 
 `scripts/release.sh` signs the update with the private key in `~/.config/maccare/update-key`. `swift scripts/update-key.swift public` creates that key the first time and prints its public half, which belongs in `AppInfo.updateKey`. Keep a copy of the key somewhere safe and never commit it: without it, installed copies cannot accept your next version. In a fork, also change `AppInfo.repository`.
 
+The app itself is signed with the certificate in `~/.config/maccare/signing.p12`, which `scripts/signing-certificate.sh` creates once. macOS ties permissions to it, so keep a copy of this file too: with another certificate, everyone has to give the permissions again.
+
 The tests for Bangla text and WebP run once `scripts/build-ocr.sh` and `scripts/build-webp.sh` have been used.
 
 Notifications and “Open at login” only work in the built app, not with `swift run`.
 
-`scripts/build-app.sh` signs with your Apple Development certificate when there is one, so macOS keeps these permissions after a rebuild.
+`scripts/build-app.sh` signs with the release certificate, or else with your Apple Development certificate, so macOS keeps the permissions after a rebuild.
 
 ## Structure
 

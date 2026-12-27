@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+- **Permissions stay after an update.** macOS did not recognize MacCare after each update, so Screen Recording, Accessibility and the others looked turned on but did not work. Every version is now signed with the same certificate.
+
+**Once, after this update:** give the permissions again. In System Settings → Privacy & Security, remove MacCare from each list it is in, then turn it on again and reopen MacCare. Later updates keep them.
+
 ## 1.4.1
 
 - **Uninstall Apps** finds more of what an app leaves behind: containers it shares with its widgets, services and settings installed for all users, folders below the one of its maker such as `Google/Chrome`, and hidden folders such as `~/.vscode`. Files that only look like they belong to the app are listed but not selected, so you decide.
