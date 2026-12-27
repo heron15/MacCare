@@ -75,6 +75,14 @@ public struct ImageConverter: Sendable {
         try await inBackground { try autoreleasepool { try write(source, options: options, folder: folder) } }
     }
 
+    /// The picture as WebP. Fails for animated pictures, which would lose their movement.
+    func webPData(from data: Data, quality: Double) throws -> Data {
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary), CGImageSourceGetCount(source) == 1 else {
+            throw TextToolError("This is not a picture macOS can read.")
+        }
+        return try encode(try Self.load(source, maximumSide: nil), as: .webP, quality: quality)
+    }
+
     private func write(_ source: URL, options: ImageOptions, folder: URL?) throws -> ImageResult {
         guard let file = CGImageSourceCreateWithURL(source as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
               CGImageSourceGetCount(file) > 0 else { throw TextToolError("This is not a picture macOS can read.") }

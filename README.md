@@ -77,7 +77,7 @@ Thirteen helpers on one page. They work only while you use them, except the ones
 | Ports | Which server uses a port. Stop it, open it, scan a QR code to open it on your phone, or share it with a public link |
 | Text Toolbox | JSON, Dart and TypeScript models, JWT, Base64, URL, time, hashes, UUID and regex. Nothing leaves your Mac |
 | Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data. Read the live log, browse the files of an Android phone, connect it over Wi-Fi and show its screen |
-| Projects | Your projects with branch, changes and commits to push, filtered by what they are made with. Open one in your editor or run its commands in Terminal. For Flutter apps also: run on a device, build the APK, AAB or IPA and find the finished files, raise the version in `pubspec.yaml`, and copy the app IDs and the SHA-1 and SHA-256 of your signing keys |
+| Projects | Your projects with branch, changes and commits to push, filtered by what they are made with. Open one in your editor or run its commands in Terminal. For Flutter apps also: run on a device, build the APK, AAB or IPA and find the finished files, raise the version in `pubspec.yaml`, copy the app IDs and the SHA-1 and SHA-256 of your signing keys, add, find unused and remove assets and colors together with their code, find icons, pictures and animations online, and manage packages and Android permissions |
 | Services | Start, stop and restart Homebrew services such as PostgreSQL and Redis, and Docker containers |
 | Identity Guard | The Git name and email of every project, next to your GitHub, Firebase and Google Cloud accounts. Warns when a project uses another email than its folder should |
 | Image Tools | Smaller pictures, conversion to WebP, JPEG, PNG, HEIC and AVIF, and app icons for Flutter and Next.js |
@@ -132,7 +132,7 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 - Everything happens on your Mac. MacCare has no server, no account and no analytics.
 - Clipboard history is off until you turn it on. What password managers mark as secret is never read.
 - Copy Text reads the picture in memory. It is never saved or sent.
-- MacCare uses the internet for three things only: Site Monitor contacts the addresses you add there, the update check asks GitHub once a day which version is the newest, and a public link runs through Cloudflare for as long as you keep it on. Nothing about you or your Mac is sent.
+- MacCare uses the internet for four things only: Site Monitor contacts the addresses you add there, the update check asks GitHub once a day which version is the newest, a public link runs through Cloudflare for as long as you keep it on, and the Flutter pages of Projects ask Iconify, Openverse, LottieFiles or pub.dev when you search there or check for new versions. They receive only your search words or the names of the packages. Nothing about you or your Mac is sent.
 - Snippets remember only the last few characters you typed, in memory, to notice a shortcut. They are never saved or sent, and macOS hides password fields from every app.
 - Identity Guard reads the names of your accounts from the settings of `git`, `gh`, `firebase` and `gcloud`. It never reads or shows their tokens.
 - What you type into Text Toolbox and what Webhook Catcher receives stays in memory and is gone when MacCare quits.

@@ -88,5 +88,6 @@ extension View {
             .environment(environment.dev.services)
             .environment(environment.dev.identity)
             .environment(environment.dev.flutter)
+            .environment(environment.dev.flutterCode)
     }
 }

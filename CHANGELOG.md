@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+**Projects** now looks after the inside of a Flutter app too. Choose one and use the new pages next to **Run**:
+- **Assets**: every picture, icon, animation, sound and font with its size, and which ones no code uses. Drop files in, and they get a clean name, a line in `pubspec.yaml` and a constant such as `AssetsPath.home`. Removing an asset moves it to the Trash and takes its constant out of the code. Also renames files together with the code that uses them, converts pictures to WebP, and cleans up paths whose file is gone.
+- **Online**: search free icons (in your own color), pictures and Lottie animations, or paste a link, and add them straight to the project.
+- **Colors**: the colors of `AppColors` and similar classes, unused ones included.
+- **Packages**: what the app uses, what no code imports, newer versions, and search on pub.dev.
+- **Permissions**: turn Android permissions on and off with a switch.
+
+Fixed: after switching between two projects quickly, the page could show the version and builds of the other one.
+
 ## 1.3.0
 
 - **Projects** and **Flutter Release** are now one page. Choose a project to run it, build it, raise its version or copy its signing keys. Filters at the top show only the kinds of projects you have, such as Flutter or Node.js.

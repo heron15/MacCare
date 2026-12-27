@@ -201,13 +201,16 @@ private struct ProjectDetail: View {
     let project: Project
     @Environment(ProjectsStore.self) private var store
     @Environment(FlutterReleaseStore.self) private var flutter
+    @Environment(FlutterCodeStore.self) private var code
     /// Nil until the user chooses a part of the project.
     @State private var packageID: ProjectPackage.ID?
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            if let package {
+            if let package, package.kind == .flutter, code.page != .run {
+                FlutterCodePage(package: package).id(package.id)
+            } else if let package {
                 Form {
                     if package.kind == .flutter { FlutterSections(package: package) }
                     CommandSection(package: package)
@@ -251,6 +254,14 @@ private struct ProjectDetail: View {
                 }
                 .fixedSize()
                 .help("This project has more than one part")
+            }
+            if package?.kind == .flutter {
+                @Bindable var code = code
+                Picker("Page", selection: $code.page) {
+                    ForEach(FlutterCodeStore.Page.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
         }
         .padding(.horizontal, Spacing.large)

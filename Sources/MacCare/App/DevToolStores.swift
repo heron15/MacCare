@@ -21,6 +21,7 @@ final class DevToolStores {
     let services = ServicesStore()
     let identity: IdentityStore
     let flutter = FlutterReleaseStore()
+    let flutterCode = FlutterCodeStore()
 
     init(settings: SettingsStore, notifications: NotificationService, screenshotFolder: @escaping () -> String) {
         devices = DevicesStore(screenshotFolder: screenshotFolder)

@@ -22,8 +22,9 @@ final class FlutterReleaseStore {
 
     /// Follows one app, so a finished build shows up by itself.
     func watch(_ path: String) async {
-        if path != self.path { reset(to: path) }
         while !Task.isCancelled {
+            // A page that is already gone can start late, so the one that is still there takes over in every round.
+            if path != self.path { reset(to: path) }
             await refresh()
             try? await Task.sleep(for: .seconds(5), tolerance: .seconds(1))
         }
