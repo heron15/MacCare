@@ -22,7 +22,7 @@ final class AppUninstallStore {
         }
     }
 
-    /// An app the user is about to remove, with what it left in the Library.
+    /// An app the user is about to remove, with what it keeps elsewhere.
     struct Candidate: Identifiable {
         let app: InstalledApp
         var leftovers: [AppLeftover] = []
@@ -87,7 +87,7 @@ final class AppUninstallStore {
             let found = await uninstaller.leftovers(of: app, among: apps)
             guard candidate?.id == app.id else { return }
             candidate?.leftovers = found
-            candidate?.selection = Set(found.map(\.id))
+            candidate?.selection = Set(found.lazy.filter { $0.isCertain && !$0.needsAdministrator }.map(\.id))
             candidate?.isLoading = false
         }
     }

@@ -75,9 +75,11 @@ struct AppUninstallerTests {
 
     init() throws { home = try TemporaryHome() }
 
-    private func uninstaller(running: Set<String> = [], ownBundleID: String? = "local.maccare.app") -> AppUninstaller {
+    private func uninstaller(running: Set<String> = [], ownBundleID: String? = "local.maccare.app", signatures: [String: AppSignature] = [:]) -> AppUninstaller {
         var uninstaller = AppUninstaller(homeDirectory: home.path, applicationFolders: [home.path + "/Applications"], ownBundleID: ownBundleID)
         uninstaller.isRunning = { running.contains($0) }
+        uninstaller.systemLibrary = home.path + "/System Library"
+        uninstaller.signature = { signatures[($0 as NSString).lastPathComponent] ?? AppSignature() }
         uninstaller.moveToTrash = { try FileManager.default.removeItem(at: $0) }
         return uninstaller
     }
@@ -134,6 +136,93 @@ struct AppUninstallerTests {
         // Another app with that very name owns the folder.
         let other = try makeApp("Code", id: "com.example.code")
         #expect(uninstaller.leftoverPaths(of: app, among: [app, other]).isEmpty)
+    }
+
+    /// Paths below the home folder, by whether they surely belong to the app.
+    private func found(_ app: InstalledApp, among apps: [InstalledApp], signatures: [String: AppSignature] = [:]) async -> [String: Bool] {
+        let leftovers = await uninstaller(signatures: signatures).leftovers(of: app, among: apps)
+        return Dictionary(uniqueKeysWithValues: leftovers.map { (String($0.path.dropFirst(home.path.count + 1)), $0.isCertain) })
+    }
+
+    @Test func findsSharedContainers() async throws {
+        let app = try makeApp("Notes", id: id)
+        let sister = try makeApp("Tasks", id: "com.example.tasks")
+        for name in ["group.\(id)", "TEAM123456.group.\(id).widget", "group.example.family", "group.example.all", "TEAM123456.group.com.example.tasks", "TEAM123456.old", "group.com.apple.notes", "group.other"] {
+            try home.file("Library/Group Containers/\(name)/data")
+        }
+        let signatures = [
+            "Notes.app": AppSignature(team: "TEAM123456", groups: ["group.example.family", "group.example.all"]),
+            "Tasks.app": AppSignature(team: "TEAM123456", groups: ["group.example.all"]),
+        ]
+        #expect(await found(app, among: [app, sister], signatures: signatures) == [
+            "Library/Group Containers/group.\(id)": true, "Library/Group Containers/TEAM123456.group.\(id).widget": true, "Library/Group Containers/group.example.family": false,
+        ])
+        // Without the sister, nobody else can own what carries the team.
+        #expect(await found(app, among: [app], signatures: signatures).keys.contains("Library/Group Containers/TEAM123456.old"))
+    }
+
+    @Test func findsWhatAnInstallerPutThereForAllUsers() async throws {
+        let app = try makeApp("Notes", id: id)
+        try home.file("Applications/Notes.app/Contents/Library/LaunchServices/com.example.netd")
+        try home.file("System Library/PrivilegedHelperTools/com.example.netd")
+        try home.file("System Library/LaunchDaemons/com.example.netd.plist")
+        try home.file("System Library/LaunchDaemons/com.example.other.plist")
+        try home.file("System Library/Preferences/\(id).plist")
+        try home.file("System Library/Application Support/Notes/data")
+        try home.folder("System Library/LaunchAgents")
+        let start = ["Label": "org.unrelated.name", "ProgramArguments": [app.path + "/Contents/MacOS/Notes", "--agent"]] as [String: Any]
+        try PropertyListSerialization.data(fromPropertyList: start, format: .xml, options: 0).write(to: URL(fileURLWithPath: home.path + "/System Library/LaunchAgents/org.unrelated.name.plist"))
+        #expect(await found(app, among: [app]) == [
+            "System Library/PrivilegedHelperTools/com.example.netd": true, "System Library/LaunchDaemons/com.example.netd.plist": true,
+            "System Library/Preferences/\(id).plist": true, "System Library/LaunchAgents/org.unrelated.name.plist": true, "System Library/Application Support/Notes": false,
+            "System Library/LaunchDaemons/com.example.other.plist": false,
+        ])
+        // It can as well belong to another app of the same maker.
+        let sister = try makeApp("Tasks", id: "com.example.tasks")
+        #expect(await found(app, among: [app, sister])["System Library/LaunchDaemons/com.example.other.plist"] == nil)
+    }
+
+    @Test func marksWhatOnlyAnAdministratorCanRemove() async throws {
+        let app = try makeApp("Notes", id: id)
+        try home.file("System Library/LaunchDaemons/\(id).plist")
+        let folder = home.path + "/System Library/LaunchDaemons"
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        #expect(await uninstaller().leftovers(of: app, among: [app]).map(\.needsAdministrator) == [true])
+    }
+
+    @Test func findsTheFolderOfTheAppBelowTheOneOfItsMaker() async throws {
+        let chrome = try makeApp("Google Chrome", id: "com.google.Chrome")
+        let studio = try makeApp("Android Studio", id: "com.google.android.studio")
+        for name in ["Chrome", "Chrome for Testing", "AndroidStudio2026.1.3", "GoogleUpdater"] { try home.file("Library/Application Support/Google/\(name)/data") }
+        #expect(await found(chrome, among: [chrome, studio]) == ["Library/Application Support/Google/Chrome": false])
+        #expect(await found(studio, among: [chrome, studio]) == ["Library/Application Support/Google/AndroidStudio2026.1.3": false])
+    }
+
+    @Test func findsHiddenFoldersButNeverKeys() async throws {
+        let app = try makeApp("Visual Studio Code", id: "com.microsoft.VSCode")
+        for name in [".vscode/extensions", ".vscode-server/data", ".config/VSCode/settings", ".ssh/id"] { try home.file(name) }
+        #expect(await found(app, among: [app]) == [".vscode": false, ".config/VSCode": false])
+        let shell = try makeApp("SSH", id: "com.example.ssh")
+        #expect(await found(shell, among: [app, shell]).isEmpty)
+    }
+
+    @Test func leavesFoldersThatTwoAppsCouldOwn() async throws {
+        let app = try makeApp("Bee Keeper", id: "com.example.bee")
+        let other = try makeApp("BeeKeeper", id: "org.other.hive")
+        try home.file("Library/Application Support/bee-keeper/data")
+        #expect(await found(app, among: [app]) == ["Library/Application Support/bee-keeper": false])
+        #expect(await found(app, among: [app, other]).isEmpty)
+    }
+
+    /// Notes must not take the files of the app it belongs to, nor lose its own to it.
+    @Test func tellsAnAppAndItsPartApart() async throws {
+        let app = try makeApp("Notes", id: id)
+        let part = try makeApp("Notes Part", id: id + ".part")
+        try home.file("Library/Preferences/\(id).plist")
+        try home.file("Library/Preferences/\(id).part.plist")
+        #expect(await found(app, among: [app, part]) == ["Library/Preferences/\(id).plist": true])
+        #expect(await found(part, among: [app, part]) == ["Library/Preferences/\(id).part.plist": true])
     }
 
     @Test func keepsFilesASecondCopyStillUses() throws {

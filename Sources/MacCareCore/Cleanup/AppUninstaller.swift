@@ -23,22 +23,28 @@ public struct InstalledApp: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Something an app left in the user's Library.
+/// Something an app keeps outside of itself.
 public struct AppLeftover: Sendable, Equatable, Identifiable {
     public let path: String
     public let size: Int64
+    /// It carries the ID or exact name of the app. Otherwise it only looks like it, and the user has to decide.
+    public var isCertain = true
+    /// Only an administrator can remove it, which MacCare never is. Finder asks for the password.
+    public var needsAdministrator = false
 
     public var id: String { path }
 }
 
-/// Removes an app together with the settings, caches and other files it keeps in the Library.
-/// Everything goes to the Trash. Only files named exactly after the app are ever offered.
+/// Removes an app together with the settings, caches and other files it keeps elsewhere.
+/// Everything goes to the Trash. What only looks like a file of the app is offered, but never chosen for the user.
 public struct AppUninstaller: Sendable {
     let homeDirectory: String
     let applicationFolders: [String]
     /// The bundle ID of this app, which must not remove itself.
     let ownBundleID: String?
     var isRunning: @Sendable (_ bundleID: String) -> Bool = { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty }
+    var systemLibrary = "/Library"
+    var signature: @Sendable (_ app: String) -> AppSignature = AppSignature.read
     var moveToTrash: @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
 
     public init() {
@@ -92,55 +98,21 @@ public struct AppUninstaller: Sendable {
         }
     }
 
-    /// What the app keeps in the Library, largest first. `installed` are all apps, so files of another one are never taken.
+    /// What the app keeps elsewhere, largest first. `installed` are all apps, so files of another one are never taken.
     public func leftovers(of app: InstalledApp, among installed: [InstalledApp]) async -> [AppLeftover] {
         (try? await inCancellableBackground {
-            try leftoverPaths(of: app, among: installed).map { AppLeftover(path: $0, size: try DirectorySizer.size(of: $0)) }.sorted { $0.size > $1.size }
+            try finder.matches(for: app, among: installed).map { match in
+                AppLeftover(path: match.path, size: try DirectorySizer.size(of: match.path), isCertain: match.isCertain, needsAdministrator: !FileManager.default.isDeletableFile(atPath: match.path))
+            }.sorted { $0.size > $1.size }
         }) ?? []
     }
 
-    func leftoverPaths(of app: InstalledApp, among installed: [InstalledApp]) -> [String] {
-        let id = app.bundleID
-        let others = Set(installed.filter { $0.path != app.path }.map(\.bundleID))
-        // A second copy of the app uses the same files.
-        guard !others.contains(id) else { return [] }
-        let library = homeDirectory + "/Library"
-        let manager = FileManager.default
+    func leftoverPaths(of app: InstalledApp, among installed: [InstalledApp]) -> [String] { finder.matches(for: app, among: installed).map(\.path) }
 
-        var paths = [
-            "Application Support/\(id)", "Caches/\(id)", "Preferences/\(id).plist", "Saved Application State/\(id).savedState",
-            "HTTPStorages/\(id)", "HTTPStorages/\(id).binarycookies", "WebKit/\(id)", "Logs/\(id)", "Containers/\(id)",
-            "Application Scripts/\(id)", "Cookies/\(id).binarycookies", "LaunchAgents/\(id).plist",
-        ]
-        // Apple's own apps share folders with macOS, so those are only found by their ID.
-        // A name that another installed app also carries could be that app's folder, so it is left alone.
-        let otherNames = Set(installed.filter { $0.path != app.path }.flatMap { [$0.name, $0.ownName].compactMap(\.self) }.map { $0.lowercased() })
-        var names: [String] = []
-        for name in [app.name, app.ownName].compactMap(\.self) where !names.contains(name) {
-            let lowercased = name.lowercased()
-            if !id.hasPrefix("com.apple."), Self.isPlainName(name), name.count >= 3, !Self.sharedNames.contains(lowercased), !otherNames.contains(lowercased) {
-                names.append(name)
-            }
-        }
-        for name in names { paths += ["Application Support/\(name)", "Caches/\(name)", "Logs/\(name)"] }
-        // Helpers of the app, such as `com.example.app.helper.plist`. A longer ID can also be another app, which keeps its files.
-        for folder in ["Preferences", "Preferences/ByHost", "Caches", "LaunchAgents", "Application Scripts", "Containers"] {
-            for name in (try? manager.contentsOfDirectory(atPath: library + "/" + folder)) ?? [] where name.hasPrefix(id + ".") {
-                let isOfOtherApp = others.contains { name == $0 || name.hasPrefix($0 + ".") }
-                if !isOfOtherApp, !paths.contains(folder + "/" + name) { paths.append(folder + "/" + name) }
-            }
-        }
-        return paths.map { library + "/" + $0 }.filter { path in
-            var info = stat()
-            return lstat(path, &info) == 0 && info.st_mode & S_IFMT != S_IFLNK
-        }
-    }
-
-    /// Folder names that several apps of one maker share.
-    private static let sharedNames: Set<String> = ["google", "microsoft", "adobe", "apple", "jetbrains", "mozilla", "steam", "electron", "java", "python", "node"]
+    private var finder: AppLeftoverFinder { AppLeftoverFinder(homeDirectory: homeDirectory, systemLibrary: systemLibrary, signature: signature) }
 
     /// No slash, no dots only: nothing that could lead out of the folder it is put in.
-    private static func isPlainName(_ name: String) -> Bool {
+    static func isPlainName(_ name: String) -> Bool {
         !name.isEmpty && !name.contains("/") && !name.contains("\0") && name != "." && name != ".."
     }
 

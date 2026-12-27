@@ -97,10 +97,12 @@ private struct UninstallSheet: View {
                     row(title: candidate.app.path.lastPathComponent, detail: Format.homeRelative(candidate.app.path), size: store.sizes[candidate.app.id]) {
                         Toggle(isOn: .constant(true)) { EmptyView() }.disabled(true)
                     }
-                    ForEach(candidate.leftovers) { leftover in
-                        row(title: leftover.path.lastPathComponent, detail: Format.homeRelative(leftover.path), size: leftover.size) {
-                            Toggle(isOn: Binding(get: { candidate.selection.contains(leftover.id) }, set: { store.setSelected($0, leftover: leftover) })) { EmptyView() }
-                        }
+                    ForEach(candidate.leftovers.filter { $0.isCertain && !$0.needsAdministrator }) { row($0, in: candidate) }
+                    section("Check these yourself", "They look like files of this app, but another app or a command line tool may use them too.", candidate.leftovers.filter { !$0.isCertain && !$0.needsAdministrator }) {
+                        row($0, in: candidate)
+                    }
+                    section("Need an administrator", "Show these in Finder first and move them to the Trash there.", candidate.leftovers.filter(\.needsAdministrator)) { leftover in
+                        row(title: leftover.path.lastPathComponent, detail: leftover.path, size: leftover.size) { FinderButton(file: URL(fileURLWithPath: leftover.path)) }
                     }
                     if candidate.isLoading {
                         HStack {
@@ -109,7 +111,7 @@ private struct UninstallSheet: View {
                         }
                     }
                 }
-                .frame(minHeight: 220)
+                .frame(minHeight: 300)
                 .clipShape(.rect(cornerRadius: 8))
                 if candidate.isRunning {
                     HStack {
@@ -131,6 +133,26 @@ private struct UninstallSheet: View {
             .padding(Spacing.large)
             .frame(width: 560)
             .task { await store.watchCandidate() }
+        }
+    }
+
+    @ViewBuilder
+    private func section(_ title: String, _ explanation: String, _ leftovers: [AppLeftover], @ViewBuilder row: @escaping (AppLeftover) -> some View) -> some View {
+        if !leftovers.isEmpty {
+            Section {
+                ForEach(leftovers) { row($0) }
+            } header: {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                    Text(explanation).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func row(_ leftover: AppLeftover, in candidate: AppUninstallStore.Candidate) -> some View {
+        row(title: leftover.path.lastPathComponent, detail: Format.homeRelative(leftover.path), size: leftover.size) {
+            Toggle(isOn: Binding(get: { candidate.selection.contains(leftover.id) }, set: { store.setSelected($0, leftover: leftover) })) { EmptyView() }
         }
     }
 

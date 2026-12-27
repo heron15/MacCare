@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- **Uninstall Apps** finds more of what an app leaves behind: containers it shares with its widgets, services and settings installed for all users, folders below the one of its maker such as `Google/Chrome`, and hidden folders such as `~/.vscode`. Files that only look like they belong to the app are listed but not selected, so you decide.
+
 ## 1.4.0
 
 **Projects** now looks after the inside of a Flutter app too. Choose one and use the new pages next to **Run**:

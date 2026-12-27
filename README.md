@@ -47,7 +47,7 @@ It is one native app of about 30 MB. Tools work only while you use them, and Mac
 - **Cleaner → Docker**: shows what Docker stores and cleans build cache and unused images.
 - **Cleaner → Project builds**: a page each for Flutter, Next.js, React, Node.js, Python, Java / Kotlin, PHP, Rust and Swift, with the build folders and packages of every project. Pick projects and move them to the Trash.
 - **Cleaner → Large Files**: the largest files in your home folder, by size and age. Move the ones you choose to the Trash.
-- **Cleaner → Uninstall Apps**: removes an app together with the settings and caches it leaves in your Library. Everything goes to the Trash, so you can put it back.
+- **Cleaner → Uninstall Apps**: removes an app together with its settings, caches, shared containers, background services and hidden folders. What only looks like a file of the app is listed without being selected, so you decide. Everything goes to the Trash, so you can put it back.
 - **Cleaner → WhatsApp**: shows how much space photos, videos, voice messages and documents take, and moves those older than an age you choose to the Trash.
 - **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy. MacCare stays here after ⌘Q, so your tools and shortcuts keep working. Choose **Quit** in the menu bar window to stop it, or change this in Settings.
 
@@ -164,7 +164,7 @@ macOS asks for each one the first time it is needed:
 
 - Project folders: a folder is listed only when a file next to it shows which tool made it. Names people also use for their own code, such as `build` and `dist`, must also be ignored by Git with no file of them tracked. This is checked again right before removing.
 - Large Files: only plain files inside the folder that was searched go to the Trash. The Library, hidden folders, `node_modules` and the inside of apps and libraries such as Photos are never searched.
-- Uninstall Apps: an app that is open is never removed. Files in the Library are only taken when they carry the app's own ID or exact name, and never when another installed app shares them. Everything goes to the Trash.
+- Uninstall Apps: an app that is open is never removed. Files are only selected for you when they carry the app's own ID or exact name. Similar ones are shown but not selected, and files that another installed app shares are not offered. MacCare never asks for your password: what only an administrator can remove is shown in Finder. Everything goes to the Trash.
 - WhatsApp: only photos, videos, audio and documents inside its media folder can be moved to the Trash, and only while WhatsApp is closed. Databases are never touched. WhatsApp cannot always download a removed file again.
 
 **Updates**
