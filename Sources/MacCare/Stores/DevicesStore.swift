@@ -4,7 +4,7 @@ import AppKit
 import MacCareCore
 import Observation
 
-/// Simulators, emulators and phones. Looks for them only while the page is visible.
+/// Simulators, emulators and phones. Looks for them only while the page or the menu bar window is visible.
 @MainActor
 @Observable
 final class DevicesStore {

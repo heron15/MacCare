@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+- **Ports in the menu bar.** See the local servers of your projects, open one in the browser or stop it, without opening the main window.
+- **Simulators in the menu bar.** Start and stop iOS simulators and Android emulators from the same place. Both lists are only read while the menu bar window is open.
+- **Permissions from an old version no longer get in the way.** After updating from 1.4.1 or older, Screen Recording and Accessibility could look turned on but not work. **Allow…** now removes the old entry and asks again, so you no longer have to remove MacCare from the list yourself.
+
+If you update from 1.4.2, your permissions stay as they are.
+
 ## 1.4.2
 
 - **Permissions stay after an update.** macOS did not recognize MacCare after each update, so Screen Recording, Accessibility and the others looked turned on but did not work. Every version is now signed with the same certificate.

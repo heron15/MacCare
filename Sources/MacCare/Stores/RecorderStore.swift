@@ -124,7 +124,7 @@ final class RecorderStore {
 
     private func prepareAndStart() async throws {
         guard ScreenCapturer.hasPermission else {
-            ScreenCapturer.requestPermission()
+            Permission.requestScreenRecording()
             throw CaptureError.noPermission
         }
         if options.microphoneID != nil { try await requireAccess(to: .audio, name: "microphone") }

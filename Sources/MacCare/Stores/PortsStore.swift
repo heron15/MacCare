@@ -3,7 +3,7 @@
 import MacCareCore
 import Observation
 
-/// Open ports of the user's programs. Reads them only while the page is visible.
+/// Open ports of the user's programs. Reads them only while the page or the menu bar window is visible.
 @MainActor
 @Observable
 final class PortsStore {

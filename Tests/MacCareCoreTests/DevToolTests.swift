@@ -31,6 +31,18 @@ struct PortScannerTests {
         // The app never offers to stop itself.
         #expect(found.first?.protection.isProtected == true)
     }
+
+    /// The menu bar lists servers of a project, not ports apps and build tools take at random.
+    @Test func localServers() {
+        func isServer(_ port: Int, tool: DeveloperTool? = .node, project: String? = "/work/shop", protection: ProcessProtection = .allowed) -> Bool {
+            ListeningPort(port: port, pid: 1, programName: "node", tool: tool, projectPath: project, isLocalOnly: true, protection: protection).isLocalServer
+        }
+        #expect(isServer(3000) && isServer(49151))
+        #expect(!isServer(49152))
+        #expect(!isServer(17929, tool: .gradle))
+        #expect(!isServer(3000, project: nil))
+        #expect(!isServer(3000, protection: .protected(reason: "")))
+    }
 }
 
 struct DeviceParsingTests {

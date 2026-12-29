@@ -15,6 +15,10 @@ public struct ListeningPort: Sendable, Equatable, Identifiable {
 
     public var id: String { "\(port)-\(pid)" }
     public var projectName: String? { projectPath?.lastPathComponent }
+
+    /// A server the user probably started, not a port an app or build tool took for itself.
+    /// macOS hands out the ports from 49152 up at random.
+    public var isLocalServer: Bool { projectPath != nil && tool != .gradle && port < 49152 && !protection.isProtected }
 }
 
 /// Finds open ports of the current user's programs. Other users' programs cannot be read without administrator rights.

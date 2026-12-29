@@ -230,7 +230,7 @@ private struct RunningDeviceCard: View {
     }
 }
 
-private extension Device {
+extension Device {
     var symbol: String {
         switch kind {
         case .simulator: name.contains("iPad") ? "ipad" : name.contains("Watch") ? "applewatch" : name.contains("TV") ? "appletv" : "iphone"

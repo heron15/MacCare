@@ -49,7 +49,7 @@ It is one native app of about 30 MB. Tools work only while you use them, and Mac
 - **Cleaner → Large Files**: the largest files in your home folder, by size and age. Move the ones you choose to the Trash.
 - **Cleaner → Uninstall Apps**: removes an app together with its settings, caches, shared containers, background services and hidden folders. What only looks like a file of the app is listed without being selected, so you decide. Everything goes to the Trash, so you can put it back.
 - **Cleaner → WhatsApp**: shows how much space photos, videos, voice messages and documents take, and moves those older than an age you choose to the Trash.
-- **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy. MacCare stays here after ⌘Q, so your tools and shortcuts keep working. Choose **Quit** in the menu bar window to stop it, or change this in Settings.
+- **Menu bar**: live CPU, memory, storage and heat, and an alert when something keeps the CPU busy. Stop a local server, or start and stop a simulator or emulator, without opening the main window. MacCare stays here after ⌘Q, so your tools and shortcuts keep working. Choose **Quit** in the menu bar window to stop it, or change this in Settings.
 
 ## Everyday tools
 
@@ -123,7 +123,7 @@ Small text, handwriting and decorative fonts are less reliable, so check names a
 2. Open MacCare. macOS blocks it the first time, because the app is not notarized by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway** next to MacCare.
 
-**Update:** MacCare looks for a new version once a day and shows it on the About page. **Install and Reopen** downloads it, checks that it is signed by the developer, and replaces the app. You can turn the daily check off in Settings. Permissions such as Screen Recording stay after an update. Only the step from 1.4.1 or older needs them once more: remove MacCare from each list in **Privacy & Security** and add it again.
+**Update:** MacCare looks for a new version once a day and shows it on the About page. **Install and Reopen** downloads it, checks that it is signed by the developer, and replaces the app. You can turn the daily check off in Settings. Permissions such as Screen Recording stay after an update. Only the step from 1.4.1 or older needs them once more: click **Allow…** in MacCare and turn it on again.
 
 **Remove:** choose **Quit** in the MacCare menu bar window, then move MacCare to the Trash. The clipboard history and your snippets are in `~/Library/Application Support/MacCare`; delete that folder too if you do not want to keep them.
 

@@ -158,3 +158,19 @@ private final class Progress: @unchecked Sendable {
     var value: Double { lock.withLock { stored } }
     func set(_ value: Double) { lock.withLock { stored = value } }
 }
+
+struct OldPermissionTests {
+    @Test func resetsOnlyThisApp() {
+        let permission = OldPermission(bundleID: "local.maccare.app") { #expect($0 == ["reset", "Accessibility", "local.maccare.app"]) }
+        #expect(permission.forget(.accessibility))
+    }
+
+    /// Without a valid ID the command would reach every app, so it must not run at all.
+    @Test(arguments: ["", " ", "maccare", "-x", "a.b c"]) func neverRunsWithoutAnApp(id: String) {
+        #expect(!OldPermission(bundleID: id) { _ in Issue.record("must not run") }.forget(.screenRecording))
+    }
+
+    @Test func reportsARefusal() {
+        #expect(!OldPermission(bundleID: "local.maccare.app") { _ in throw CancellationError() }.forget(.screenRecording))
+    }
+}

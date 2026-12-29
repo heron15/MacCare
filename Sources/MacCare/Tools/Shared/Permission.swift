@@ -36,13 +36,41 @@ enum Permission {
     func request() async {
         switch self {
         case .screenRecording:
-            ScreenCapturer.requestPermission()
+            Self.requestScreenRecording()
             SystemSettingsLink.screenRecording.open()
-        case .accessibility, .typing: SystemSettingsLink.accessibility.open()
+        case .accessibility, .typing:
+            Self.forgetOldEntry(of: .accessibility)
+            // Puts MacCare in the list, so it only has to be turned on there.
+            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            SystemSettingsLink.accessibility.open()
         case .clipboard: SystemSettingsLink.clipboard.open()
         case .microphone: await requestCapture(.audio, settings: .microphone)
         case .camera: await requestCapture(.video, settings: .camera)
         }
+    }
+
+    /// Shows the system prompt, also when an earlier version of MacCare left an entry that no longer counts.
+    @MainActor
+    static func requestScreenRecording() {
+        forgetOldEntry(of: .screenRecording)
+        ScreenCapturer.requestPermission()
+    }
+
+    /// Permissions whose old entry was removed.
+    @MainActor private static let forgotten = Preference(key: "permissions.forgotten", defaultValue: [OldPermission.Service]())
+
+    /// Happens once for each permission. Screen Recording only counts after a restart of the app,
+    /// so doing it again could remove what the user has just turned on.
+    @MainActor
+    private static func forgetOldEntry(of service: OldPermission.Service) {
+        let done = forgotten.load()
+        let isGranted = switch service {
+        case .screenRecording: Permission.screenRecording.isGranted
+        case .accessibility: Permission.accessibility.isGranted
+        }
+        guard !isGranted, !done.contains(service), let bundleID = Bundle.main.bundleIdentifier,
+              OldPermission(bundleID: bundleID).forget(service) else { return }
+        forgotten.save(done + [service])
     }
 
     @MainActor
@@ -74,7 +102,7 @@ enum ToolAlert {
     /// Asks for the permission when it is missing.
     static func canSeeScreen() -> Bool {
         if Permission.screenRecording.isGranted { return true }
-        ScreenCapturer.requestPermission()
+        Permission.requestScreenRecording()
         show("MacCare cannot see the screen yet", Permission.screenRecording.explanation, permission: .screenRecording)
         return false
     }

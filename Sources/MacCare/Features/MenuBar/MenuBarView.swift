@@ -48,6 +48,8 @@ struct MenuBarView: View {
                     StatusLabel(text: snapshot.thermal.title, status: snapshot.thermal.status)
                 }
             }
+            MenuBarPorts { show(.ports) }
+            MenuBarDevices { show(.devices) }
             if awake.isActive {
                 Divider()
                 HStack {
@@ -112,6 +114,11 @@ struct MenuBarView: View {
             NSApp.windows.filter { $0.isVisible && $0.className.contains("MenuBarExtra") }.forEach { $0.orderOut(nil) }
             tools.perform(action)
         }
+    }
+
+    private func show(_ tool: DevToolID) {
+        router.open(.devTool(tool))
+        openMainWindow()
     }
 
     private func openMainWindow() {
