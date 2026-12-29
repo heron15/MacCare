@@ -17,6 +17,7 @@ final class AppEnvironment {
     let largeFiles = LargeFilesStore()
     let appUninstall = AppUninstallStore()
     let converter = ConverterStore()
+    let rename = RenameStore()
     let tools = ToolCoordinator()
     let dev: DevToolStores
     let updates: UpdateStore
@@ -73,6 +74,7 @@ extension View {
             .environment(environment.largeFiles)
             .environment(environment.appUninstall)
             .environment(environment.converter)
+            .environment(environment.rename)
             .environment(environment.dev.ports)
             .environment(environment.dev.toolbox)
             .environment(environment.dev.devices)

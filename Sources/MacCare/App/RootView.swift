@@ -16,6 +16,7 @@ struct RootView: View {
             case .processes: ProcessesView()
             case .cleaner: CleanerView()
             case .converter: ConverterView()
+            case .rename: RenameView()
             case .devTools: DevToolsView()
             case .about: AboutView()
             case let .tool(tool): ToolPage(tool: tool)

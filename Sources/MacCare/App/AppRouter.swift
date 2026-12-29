@@ -5,11 +5,11 @@ import Observation
 
 /// Pages in the sidebar.
 enum AppSection: Hashable, Identifiable {
-    case overview, processes, cleaner, converter, devTools, about
+    case overview, processes, cleaner, converter, rename, devTools, about
     case tool(ToolID)
 
     static let care: [AppSection] = [.overview, .processes, .cleaner]
-    static let tools: [AppSection] = ToolID.sidebar.map(AppSection.tool) + [.devTools, .converter]
+    static let tools: [AppSection] = ToolID.sidebar.map(AppSection.tool) + [.devTools, .converter, .rename]
 
     /// In the order of the sidebar.
     static let all: [AppSection] = care + tools + [.about]
@@ -22,6 +22,7 @@ enum AppSection: Hashable, Identifiable {
         case .processes: "Processes"
         case .cleaner: "Cleaner"
         case .converter: "Converter"
+        case .rename: "Rename Files"
         case .devTools: "Dev Tools"
         case .about: "About"
         case let .tool(tool): tool.title
@@ -34,6 +35,7 @@ enum AppSection: Hashable, Identifiable {
         case .processes: "list.bullet.rectangle"
         case .cleaner: "sparkles"
         case .converter: "arrow.triangle.2.circlepath"
+        case .rename: "character.cursor.ibeam"
         case .devTools: "hammer"
         case .about: "info.circle"
         case let .tool(tool): tool.symbol
@@ -73,7 +75,7 @@ final class AppRouter {
         case .cleaner: cleanerPage != nil
         case .converter: converterPage != nil
         case .devTools: devTool != nil
-        case .overview, .processes, .about, .tool: false
+        case .overview, .processes, .rename, .about, .tool: false
         }
     }
 
@@ -88,7 +90,7 @@ final class AppRouter {
         case .cleaner: cleanerPage = nil
         case .converter: converterPage = nil
         case .devTools: devTool = nil
-        case .overview, .processes, .about, .tool: break
+        case .overview, .processes, .rename, .about, .tool: break
         }
     }
 

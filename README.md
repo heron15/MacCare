@@ -35,6 +35,7 @@ brew install --cask maccare
 | Find or start anything | **Quick Search** (⌃⌥K): apps, files, projects, ports, saved copies and snippets. It also works out sums |
 | Copy, capture and type less | **Clipboard** history, **Screenshot**, **Screen Recorder**, **Copy Text** from the screen in English and Bangla, **Color Picker**, **File Shelf** and **Snippets** |
 | Convert a file | **Converter**: PDFs, pictures, Excel tables and videos, without uploading them anywhere |
+| Clean up file names | **Rename Files**: cut or replace text in many names at once, such as those of downloaded movies, or number files as `Book 1`, `Book 2` |
 | Get developer chores done | **Dev Tools**: ports, devices and their logs, Flutter releases, services, public links, Git identities, JSON and more |
 
 It is one native app of about 30 MB. Tools work only while you use them, and MacCare updates itself when you ask it to.
@@ -117,6 +118,14 @@ Press ⌃⌥T and drag over the text. It is on your clipboard when you let go, a
 
 Small text, handwriting and decorative fonts are less reliable, so check names and numbers.
 
+## Rename Files
+
+Choose a folder, then say what to cut out of the names or replace, such as `1080p` or every dot. The rules run from top to bottom, and every new name is shown before anything changes. Rename everything in the folder or only the files you select, with or without its subfolders.
+
+**Same Name with Numbers** gives every file one name and a number instead, such as `Book 1.jpg` and `Book 2.mp4`. Choose how the number looks, where it starts and how many digits it has. The files are numbered by name, by date, or in the order you drag them into.
+
+**Undo** brings the old names back until you rename again, choose another folder or quit.
+
 ## Install
 
 1. [Download MacCare.dmg](https://github.com/heron15/MacCare/releases/latest/download/MacCare.dmg), open it and drag MacCare to Applications. Or use the Homebrew lines at the top of this page.
@@ -166,6 +175,11 @@ macOS asks for each one the first time it is needed:
 - Large Files: only plain files inside the folder that was searched go to the Trash. The Library, hidden folders, `node_modules` and the inside of apps and libraries such as Photos are never searched.
 - Uninstall Apps: an app that is open is never removed. Files are only selected for you when they carry the app's own ID or exact name. Similar ones are shown but not selected, and files that another installed app shares are not offered. MacCare never asks for your password: what only an administrator can remove is shown in Finder. Everything goes to the Trash.
 - WhatsApp: only photos, videos, audio and documents inside its media folder can be moved to the Trash, and only while WhatsApp is closed. Databases are never touched. WhatsApp cannot always download a removed file again.
+
+**Renaming files**
+- The file type, such as `.mp4`, is never part of what a rule can change.
+- No file is ever replaced. When two files would get the same name, both keep the one they have.
+- Only folders inside your home folder, outside the Library, and on other disks can be opened. Hidden files, unfinished downloads and the inside of apps are left out.
 
 **Updates**
 - A download is only installed when it carries a signature made with the developer's private key. The app holds the public half and checks it before the download is even unpacked.
@@ -221,7 +235,8 @@ Sources/
     Tunnels/, Services/, Flutter/, Snippets/
                       One folder per developer tool
     Updates/          Finds a new version, checks its signature and replaces the app
-    Color/, Files/, Shortcuts/
+    Files/            Moving, copying and renaming files
+    Color/, Shortcuts/
     Support/          Small shared helpers
   MacCare/            SwiftUI app
     App/              Entry point, dependency setup, navigation

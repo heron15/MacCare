@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- **Rename Files.** Choose a folder and clean up the names in it: cut text such as `1080p` or a website name out of every name, or replace dots with spaces. Set as many rules as you like, pick all files or only some, and see each new name before anything changes. The file type, such as `.mp4`, always stays, no file is ever replaced, and **Undo** brings the old names back.
+- **Same name with numbers**, also in Rename Files: give photos, videos or any other files one name, such as `Book 1`, `Book 2` and `Book 3`. Choose how the number looks, where it starts, and the order: by name, by date or by dragging.
+
 ## 1.5.0
 
 - **Ports in the menu bar.** See the local servers of your projects, open one in the browser or stop it, without opening the main window.

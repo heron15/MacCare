@@ -126,6 +126,7 @@ private extension AppSection {
         case .processes: .indigo
         case .cleaner: .teal
         case .converter: .green
+        case .rename: .mint
         case .devTools: .gray
         case .about: .gray
         case let .tool(tool):
