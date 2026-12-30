@@ -137,44 +137,68 @@ struct DeviceFilesView: View {
     }
 }
 
-/// Connects an Android device that is in the same Wi-Fi.
+/// Connects an Android phone that is in the same Wi-Fi: once with a QR code, and from then on by itself.
 struct WirelessDeviceView: View {
     @Environment(DevicesStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var address = ""
     @State private var pairingAddress = ""
     @State private var code = ""
+    @State private var showsAddresses = false
 
     var body: some View {
         Form {
             Section {
-                TextField("Address", text: $address, prompt: Text("192.168.0.5:5555")).autocorrectionDisabled()
-                Button("Connect") { Task { if await store.connect(address) { dismiss() } } }
-                    .disabled(address.isEmpty || store.isConnecting)
+                HStack(alignment: .top, spacing: Spacing.large) {
+                    Group {
+                        if store.isConnecting {
+                            ProgressView("Connecting…")
+                        } else if let code = store.pairingCode {
+                            QRCodeView(text: code.text)
+                        } else {
+                            ProgressView()
+                        }
+                    }
+                    .frame(width: 170, height: 170)
+                    VStack(alignment: .leading, spacing: Spacing.medium) {
+                        step("hammer", "Open Settings, About phone, and tap Build number seven times. This turns on Developer options.")
+                        step("wifi", "In Developer options, turn on Wireless debugging. The phone must be in the same Wi-Fi as this Mac.")
+                        step("qrcode.viewfinder", "Tap the words Wireless debugging, then Pair device with QR code, and scan this one.")
+                    }
+                }
+                if let problem = store.connectionProblem { ProblemLabel(text: problem) }
             } header: {
-                Text("Connect")
+                Text("Once per phone")
             } footer: {
-                Text("On the phone, open Developer options, Wireless debugging. The address is shown under “IP address & Port”. A phone on a cable can switch by itself: choose Use Wi-Fi on its card.")
+                Text("Needs Android 11 or later. Afterwards the phone connects by itself. If it does not, for example after it restarted, turn Wireless debugging on again. On Xiaomi phones, also turn on USB debugging (Security settings) to control the screen from this Mac.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
-                TextField("Pairing address", text: $pairingAddress, prompt: Text("192.168.0.5:37123")).autocorrectionDisabled()
-                TextField("Code", text: $code, prompt: Text("6 digits")).autocorrectionDisabled()
-                Button("Pair") { Task { if await store.pair(pairingAddress, code: code) { code = "" } } }
-                    .disabled(pairingAddress.isEmpty || code.isEmpty || store.isConnecting)
-            } header: {
-                Text("First time: pair")
+                DisclosureGroup("Connect with an address instead", isExpanded: $showsAddresses) {
+                    TextField("Pairing address", text: $pairingAddress, prompt: Text("192.168.0.5:37123")).autocorrectionDisabled()
+                    TextField("Pairing code", text: $code, prompt: Text("6 digits")).autocorrectionDisabled()
+                    Button("Pair") { Task { if await store.pair(pairingAddress, code: code) { dismiss() } } }
+                        .disabled(pairingAddress.isEmpty || code.isEmpty || store.isConnecting)
+                    TextField("Address", text: $address, prompt: Text("192.168.0.5:5555")).autocorrectionDisabled()
+                    Button("Connect") { Task { if await store.connect(address) { dismiss() } } }
+                        .disabled(address.isEmpty || store.isConnecting)
+                }
             } footer: {
-                Text("Needed once per phone, from Android 11 on. Choose “Pair device with pairing code” on the phone. It shows another port than the one for connecting.")
-                    .font(.caption).foregroundStyle(.secondary)
+                if showsAddresses {
+                    Text("“Pair device with pairing code” shows the first address and the code. The address of a paired phone is under “IP address & Port”. A phone on a cable can switch by itself: choose Use Wi-Fi on its card in Devices.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
-            if store.isConnecting { ProgressView().controlSize(.small) }
-            if let problem = store.connectionProblem { ProblemLabel(text: problem) }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 430)
+        .frame(width: 540, height: showsAddresses ? 640 : 430)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        .task { if await store.pairByCode() { dismiss() } }
         .onDisappear(perform: store.clearConnectionProblem)
+    }
+
+    private func step(_ symbol: String, _ text: String) -> some View {
+        Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
     }
 }
 

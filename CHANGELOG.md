@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- **Run Flutter apps inside MacCare.** **Run** in Projects no longer needs Terminal: see the log, use **Hot Reload** (⌘R) and **Restart** (⇧⌘R), and stop the app from the same place. On an Android phone, its screen opens in a window too. Running in Terminal is still there, in the menu next to Run.
+- **Android phones connect by themselves.** Scan a QR code once under Wireless debugging. From then on the phone connects whenever it is in the same Wi-Fi with Wireless debugging on.
+- **Install by QR code**, also in Projects: MacCare builds the APK and shows a code. Any Android phone that scans it downloads and installs the app, without Developer options. Choose **Same Wi-Fi**, or **Anywhere** for phones on mobile data. Anywhere uses Cloudflare's free links, which do not work at all times. MacCare tells you when they do not. A new build keeps the same code, and sharing ends by itself after two hours.
+- Fixed: a public link could be shown before it worked. MacCare now waits until Cloudflare has really set it up, and says so when it does not.
+
 ## 1.6.0
 
 - **Rename Files.** Choose a folder and clean up the names in it: cut text such as `1080p` or a website name out of every name, or replace dots with spaces. Set as many rules as you like, pick all files or only some, and see each new name before anything changes. The file type, such as `.mp4`, always stays, no file is ever replaced, and **Undo** brings the old names back.

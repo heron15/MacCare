@@ -91,5 +91,7 @@ extension View {
             .environment(environment.dev.identity)
             .environment(environment.dev.flutter)
             .environment(environment.dev.flutterCode)
+            .environment(environment.dev.flutterRun)
+            .environment(environment.dev.appShare)
     }
 }

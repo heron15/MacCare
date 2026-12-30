@@ -22,9 +22,18 @@ final class DevicesStore {
     /// Connecting an Android device over Wi-Fi.
     private(set) var isConnecting = false
     private(set) var connectionProblem: String?
+    /// What the phone scans to pair, while that page is open.
+    private(set) var pairingCode: PairingCode?
 
     private static let linksPreference = Preference(key: "devices.links", defaultValue: [String]())
 
+    /// Phones paired here. They are connected again whenever they are in the same Wi-Fi.
+    private static let pairedPreference = Preference(key: "devices.paired", defaultValue: Set<String>())
+
+    @ObservationIgnored private var paired = pairedPreference.load()
+    /// Phones the user disconnected. They stay that way until MacCare or the user connects again.
+    @ObservationIgnored private var disconnected: Set<String> = []
+    @ObservationIgnored private var isReconnecting = false
     @ObservationIgnored let service = DeviceService()
     @ObservationIgnored private let screenshotFolder: () -> String
 
@@ -38,6 +47,7 @@ final class DevicesStore {
 
     func watch() async {
         while !Task.isCancelled {
+            reconnectPhones()
             await refresh()
             try? await Task.sleep(for: .seconds(5), tolerance: .seconds(1))
         }
@@ -98,7 +108,20 @@ final class DevicesStore {
 
     // MARK: - Android screen and network
 
-    func mirror(_ device: Device) async { await perform(on: device) { try await $0.mirror(device) } }
+    func mirror(_ device: Device, onlyOnce: Bool = false) async {
+        await perform(on: device) { try await $0.mirror(device, onlyOnce: onlyOnce) }
+    }
+
+    /// Goes on beside the list, because a phone that just left the network takes a while to not answer.
+    private func reconnectPhones() {
+        let names = paired.subtracting(disconnected)
+        guard !isReconnecting, !names.isEmpty else { return }
+        isReconnecting = true
+        Task {
+            await service.connectPaired(names)
+            isReconnecting = false
+        }
+    }
 
     func switchToWiFi(_ device: Device) async {
         await perform(on: device) { service in
@@ -107,18 +130,70 @@ final class DevicesStore {
         }
     }
 
-    func disconnect(_ device: Device) async { await perform(on: device, done: "\(device.name) disconnected") { try await $0.disconnect(device) } }
+    func disconnect(_ device: Device) async {
+        if let name = device.pairedName { disconnected.insert(name) }
+        await perform(on: device, done: "\(device.name) disconnected") { try await $0.disconnect(device) }
+    }
 
     /// Returns true when the device is connected.
     func connect(_ address: String) async -> Bool {
         await connecting { try await $0.connect(address) }
     }
 
-    /// Pairs with the code the phone shows. The phone then appears by itself, or is connected with its second address.
+    /// Pairs with the code the phone shows. Returns true when the phone is connected too.
     func pair(_ address: String, code: String) async -> Bool {
-        let isPaired = await connecting { try await $0.pair(address, code: code) }
-        if isPaired { Toast.shared.show("Paired. Now connect with the address under Wireless debugging.") }
-        return isPaired
+        var name: String?
+        guard await connecting({ name = try await $0.pair(address, code: code) }) else { return false }
+        return await finishPairing(name)
+    }
+
+    /// Shows a code and waits for a phone to scan it. Returns true when the phone is connected.
+    func pairByCode() async -> Bool {
+        disconnected = []
+        defer { pairingCode = nil }
+        while !Task.isCancelled {
+            let code = PairingCode()
+            pairingCode = code
+            do {
+                while !Task.isCancelled {
+                    if let phone = try await service.pair(with: code) {
+                        connectionProblem = nil
+                        return await finishPairing(phone.name)
+                    }
+                    try await Task.sleep(for: .seconds(1))
+                }
+            } catch is CancellationError {
+                return false
+            } catch {
+                // A code works once, so the next round shows a new one.
+                connectionProblem = error.localizedDescription
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+        return false
+    }
+
+    /// After pairing, the phone announces itself under its own name and can be connected.
+    private func finishPairing(_ name: String?) async -> Bool {
+        if let name {
+            paired.insert(name)
+            disconnected.remove(name)
+            Self.pairedPreference.save(paired)
+        }
+        isConnecting = true
+        defer { isConnecting = false }
+        for _ in 0..<10 where !Task.isCancelled {
+            if let name { await service.connectPaired([name]) }
+            await refresh()
+            let phone = list.devices.first { $0.isWireless && $0.state == .ready && (name == nil || $0.pairedName == name) }
+            if let phone {
+                Toast.shared.show("\(phone.name) is connected. From now on it connects by itself.")
+                return true
+            }
+            try? await Task.sleep(for: .seconds(1))
+        }
+        connectionProblem = "The phone is paired but did not connect. Turn Wireless debugging off and on again on the phone."
+        return false
     }
 
     func clearConnectionProblem() { connectionProblem = nil }

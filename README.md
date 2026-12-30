@@ -77,8 +77,8 @@ Thirteen helpers on one page. They work only while you use them, except the ones
 |---|---|
 | Ports | Which server uses a port. Stop it, open it, scan a QR code to open it on your phone, or share it with a public link |
 | Text Toolbox | JSON, Dart and TypeScript models, JWT, Base64, URL, time, hashes, UUID and regex. Nothing leaves your Mac |
-| Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data. Read the live log, browse the files of an Android phone, connect it over Wi-Fi and show its screen |
-| Projects | Your projects with branch, changes and commits to push, filtered by what they are made with. Open one in your editor or run its commands in Terminal. For Flutter apps also: run on a device, build the APK, AAB or IPA and find the finished files, raise the version in `pubspec.yaml`, copy the app IDs and the SHA-1 and SHA-256 of your signing keys, add, find unused and remove assets and colors together with their code, find icons, pictures and animations online, and manage packages and Android permissions |
+| Devices | Start simulators and emulators, install apps, open deep links, take screenshots, switch dark mode, clear app data. Read the live log, browse the files of an Android phone, connect it over Wi-Fi with a QR code and show its screen |
+| Projects | Your projects with branch, changes and commits to push, filtered by what they are made with. Open one in your editor or run its commands in Terminal. For Flutter apps also: run on a device with hot reload and the log, let an Android phone install the app by scanning a QR code, build the APK, AAB or IPA and find the finished files, raise the version in `pubspec.yaml`, copy the app IDs and the SHA-1 and SHA-256 of your signing keys, add, find unused and remove assets and colors together with their code, find icons, pictures and animations online, and manage packages and Android permissions |
 | Services | Start, stop and restart Homebrew services such as PostgreSQL and Redis, and Docker containers |
 | Identity Guard | The Git name and email of every project, next to your GitHub, Firebase and Google Cloud accounts. Warns when a project uses another email than its folder should |
 | Image Tools | Smaller pictures, conversion to WebP, JPEG, PNG, HEIC and AVIF, and app icons for Flutter and Next.js |
@@ -88,7 +88,9 @@ Thirteen helpers on one page. They work only while you use them, except the ones
 | Keep Awake | No sleep during a long build or download |
 | Quick Search (⌃⌥K) | Opens apps, files, projects, ports and every tool. Finds saved copies and snippets, works out sums, and runs small actions such as stopping a port or a service |
 
-Devices needs Xcode for simulators, and the Android SDK for emulators and phones. It does not list iPhones connected by cable. Showing a phone's screen needs `scrcpy` (`brew install scrcpy`).
+Devices needs Xcode for simulators, and the Android SDK for emulators and phones. It does not list iPhones connected by cable. Showing a phone's screen needs `scrcpy` (`brew install scrcpy`). A phone connects over Wi-Fi from Android 11 on, with Wireless debugging turned on.
+
+Installing by QR code sends the app straight from your Mac to a phone in the same Wi-Fi. For phones elsewhere, choose **Anywhere**, which needs `cloudflared` (`brew install cloudflared`). The address holds a long random word, and anyone who has it can download the app until you stop sharing, two hours pass or MacCare quits.
 
 Public links need `cloudflared` (`brew install cloudflared`). A link is open to anyone who has it, so it only exists while you keep it on: it ends when you stop it or quit MacCare.
 

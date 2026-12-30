@@ -36,9 +36,9 @@ struct ProjectsView: View {
             Button("Refresh", systemImage: "arrow.clockwise") { Task { await store.load() } }.disabled(store.isLoading)
         }
         .task { await store.load() }
-        // Looking for devices starts other programs, so it happens when a Flutter app is shown and when the user comes
-        // back to MacCare, not all the time.
-        .task(id: hasFlutter) { if hasFlutter { await devices.refresh() } }
+        // Looking for devices starts other programs, so it only happens while a Flutter app is shown. A paired phone
+        // that comes into the Wi-Fi is connected on the way.
+        .task(id: hasFlutter) { if hasFlutter { await devices.watch() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if hasFlutter { Task { await devices.refresh() } }
         }

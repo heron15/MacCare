@@ -16,8 +16,10 @@ enum CommandStream {
     private static let waitingLines = 4000
 
     /// `endsWithApp` also stops the tool when the app crashes. Use it where a leftover would do harm.
+    /// `input` is what the tool reads. It cannot be used together with `endsWithApp`.
     static func run(
-        _ executable: String, _ arguments: [String], environment: [String: String] = [:], endsWithApp: Bool = false
+        _ executable: String, _ arguments: [String], environment: [String: String] = [:], folder: String? = nil, input: Pipe? = nil,
+        endsWithApp: Bool = false
     ) -> AsyncStream<CommandEvent> {
         AsyncStream(bufferingPolicy: .bufferingNewest(waitingLines)) { continuation in
             let process = Process()
@@ -31,12 +33,13 @@ enum CommandStream {
                 process.arguments = arguments
             }
             process.environment = variables
+            if let folder { process.currentDirectoryURL = URL(fileURLWithPath: folder) }
 
             let pipe = Pipe()
             let reader = pipe.fileHandleForReading
             process.standardOutput = pipe
             process.standardError = pipe
-            process.standardInput = FileHandle.nullDevice
+            process.standardInput = input ?? FileHandle.nullDevice
 
             let lines = LineSplitter()
             reader.readabilityHandler = { handle in

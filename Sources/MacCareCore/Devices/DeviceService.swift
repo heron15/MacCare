@@ -91,8 +91,8 @@ public struct DeviceService: Sendable {
 
     public var canMirror: Bool { InstalledTool.path(of: "scrcpy") != nil }
 
-    public func mirror(_ device: Device) async throws {
-        try await android(device) { try android.mirror($0) }
+    public func mirror(_ device: Device, onlyOnce: Bool = false) async throws {
+        try await android(device) { try android.mirror($0, onlyOnce: onlyOnce) }
     }
 
     /// Returns the address the phone now answers on.
@@ -104,8 +104,18 @@ public struct DeviceService: Sendable {
         try await inBackground { try android.connect(address) }
     }
 
-    public func pair(_ address: String, code: String) async throws {
+    /// Returns the name to pass to `connectPaired`.
+    public func pair(_ address: String, code: String) async throws -> String? {
         try await inBackground { try android.pair(address, code: code) }
+    }
+
+    /// Nil while no phone has scanned the code.
+    public func pair(with code: PairingCode) async throws -> PairedPhone? {
+        try await inBackground { try android.pair(with: code) }
+    }
+
+    public func connectPaired(_ names: Set<String>) async {
+        try? await inBackground { try android.connectPaired(names) }
     }
 
     public func disconnect(_ device: Device) async throws {

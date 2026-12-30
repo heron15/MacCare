@@ -21,7 +21,9 @@ public struct Device: Sendable, Equatable, Identifiable {
 
     public var isAndroid: Bool { kind != .simulator }
     /// An Android device reached over the network, not over a cable.
-    public var isWireless: Bool { serial?.contains(":") == true }
+    public var isWireless: Bool { serial.map { $0.contains(":") || $0.contains(WirelessService.connectType) } == true }
+    /// The name a paired phone keeps, whatever address it has. Nil for a cable and for a phone connected by its address.
+    public var pairedName: String? { serial.flatMap { WirelessService.name(inSerial: $0) } }
     /// Phones are switched on and off by hand.
     public var canStartAndStop: Bool { kind != .phone }
 }

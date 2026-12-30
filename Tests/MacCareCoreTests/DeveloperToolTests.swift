@@ -72,6 +72,23 @@ struct TunnelTests {
         #expect(TunnelClient.arguments(port: 3000) == ["tunnel", "--no-autoupdate", "--url", "http://localhost:3000", "--http-host-header", "localhost:3000"])
     }
 
+    /// The name of a new link exists a little later than `cloudflared` says. Opening it too early makes phones remember a "no".
+    @Test func waitsUntilTheNameExists() async throws {
+        final class Counter: @unchecked Sendable { var asked = 0 }
+        let home = try TemporaryHome()
+        try home.write("cloudflared", "#!/bin/sh\necho 'INF https://a-b-c.trycloudflare.com'\necho 'INF Registered tunnel connection'\nexec sleep 20\n")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: home.path + "/cloudflared")
+        let counter = Counter()
+        var client = TunnelClient(executable: home.path + "/cloudflared")
+        client.nameState = { host in
+            counter.asked += 1
+            return host == "a-b-c.trycloudflare.com" && counter.asked > 2 ? .known : counter.asked == 2 ? .unclear : .missing
+        }
+        var iterator = client.open(port: 3000).makeAsyncIterator()
+        #expect(await iterator.next() == .ready(URL(string: "https://a-b-c.trycloudflare.com")!))
+        #expect(counter.asked == 3)
+    }
+
     @Test func saysWhenTheToolIsMissing() async {
         var events: [TunnelEvent] = []
         for await event in TunnelClient(executable: nil).open(port: 3000) { events.append(event) }

@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         environment.tools.network.save()
         // A public link or a log reader must not go on without the app.
+        environment.dev.appShare.stop()
         environment.dev.tunnels.stopAll()
         ChildProcesses.shared.stopAll()
     }

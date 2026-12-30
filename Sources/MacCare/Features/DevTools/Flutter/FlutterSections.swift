@@ -12,8 +12,12 @@ struct FlutterSections: View {
     @Environment(DevicesStore.self) private var devices
     @Environment(AppRouter.self) private var router
     @Environment(ShelfStore.self) private var shelf
-    /// Nil lets Flutter choose.
+    @Environment(FlutterRunStore.self) private var runner
+    @Environment(AppShareStore.self) private var share
+    /// Nil until the user chooses. Then the first device is taken, which is a phone if there is one.
     @State private var targetID: FlutterTarget.ID?
+    @State private var isPairing = false
+    @State private var isSharing = false
     @State private var showsAllFiles = false
 
     private static let recentFiles = 3
@@ -21,7 +25,9 @@ struct FlutterSections: View {
     var body: some View {
         Section {
             run
+            if runner.folder == package.path { FlutterRunPanel() }
             build
+            shareRow
             files
             version
             if let problem = store.problem { ProblemLabel(text: problem) }
@@ -31,6 +37,8 @@ struct FlutterSections: View {
             if let id = store.info.iosID { CopyRow(title: "iOS ID", value: id) }
             keys
         }
+        .sheet(isPresented: $isPairing) { NavigationStack { WirelessDeviceView() } }
+        .sheet(isPresented: $isSharing) { AppShareView(package: package, info: store.info) }
     }
 
     // MARK: - Run and build
@@ -38,25 +46,40 @@ struct FlutterSections: View {
     private var targets: [FlutterTarget] { devices.list.devices.compactMap(FlutterTarget.init) + store.info.localTargets }
 
     private var run: some View {
-        let target = targets.first { $0.id == targetID }
+        let target = targets.first { $0.id == targetID } ?? targets.first
         return LabeledContent("Run") {
             HStack(spacing: Spacing.small) {
-                Menu(target?.name ?? "Any device") {
+                Menu(target?.name ?? "No device") {
                     Picker("Device", selection: Binding(get: { target?.id }, set: { targetID = $0 })) {
-                        Text("Any device").tag(FlutterTarget.ID?.none)
                         ForEach(targets) { Text($0.name).tag(Optional($0.id)) }
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Divider()
-                    Button("Start a Simulator or Phone…") { router.open(.devTool(.devices)) }
+                    if devices.list.hasAndroidTools { Button("Connect a Phone over Wi-Fi…") { isPairing = true } }
+                    Button("Start a Simulator or Emulator…") { router.open(.devTool(.devices)) }
+                    Divider()
+                    if let target { Button("Run on \(target.name) in Terminal") { Terminal.open(at: package.path, command: target.command) } }
+                    Button("Let Flutter Choose, in Terminal") { Terminal.open(at: package.path, command: FlutterTarget.automaticCommand) }
                 }
                 .fixedSize()
-                Button("Run", systemImage: "play.fill") {
-                    Terminal.open(at: package.path, command: target?.command ?? FlutterTarget.automaticCommand)
+                Button("Run", systemImage: "play.fill") { if let target { runner.start(package.path, on: target) } }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(target == nil || runner.isActive)
+                    .help(runner.isActive ? "\(runner.name) is running. Stop it first." : "Runs here, with hot reload and the log")
+            }
+        }
+    }
+
+    private var shareRow: some View {
+        LabeledContent("Install by QR code") {
+            HStack(spacing: Spacing.small) {
+                if share.folder == package.path {
+                    if share.isBuilding { ProgressView().controlSize(.small) }
+                    if share.isSharing { StatusLabel(text: "Sharing", status: .warning) }
                 }
-                .buttonStyle(.borderedProminent)
-                .help("Runs in Terminal. Press r there to reload and q to stop.")
+                Button("Build & Share…", systemImage: "qrcode") { isSharing = true }
+                    .help("Builds the app and shows a code. Any Android phone that scans it can download and install the app.")
             }
         }
     }

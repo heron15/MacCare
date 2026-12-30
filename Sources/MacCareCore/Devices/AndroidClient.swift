@@ -128,9 +128,14 @@ struct AndroidClient: Sendable {
     // MARK: - Screen, network and files
 
     /// Shows and controls the device in a window, with the free tool scrcpy. It goes on when MacCare quits.
-    func mirror(_ serial: String) throws {
+    /// `onlyOnce` does nothing when such a window is already open.
+    func mirror(_ serial: String, onlyOnce: Bool = false) throws {
         guard let adb else { throw TextToolError("The Android tools are not installed.") }
         guard let scrcpy = InstalledTool.path(of: "scrcpy") else { throw TextToolError("Showing the screen needs scrcpy. Install it with: brew install scrcpy") }
+        if onlyOnce {
+            let pattern = "scrcpy --serial " + NSRegularExpression.escapedPattern(for: serial) + "$"
+            if (try? CommandRunner.run("/usr/bin/pgrep", ["-f", "--", pattern], timeout: 5)) != nil { return }
+        }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: scrcpy)
         process.arguments = ["--serial", serial]
@@ -173,11 +178,46 @@ struct AndroidClient: Sendable {
     }
 
     /// Android 11 and later: the address and the six digits shown under Wireless debugging, Pair device with pairing code.
-    func pair(_ address: String, code: String) throws {
+    /// Returns the name under which the phone announces itself from now on.
+    func pair(_ address: String, code: String) throws -> String? {
         guard code.wholeMatch(of: /\d{6}/) != nil else { throw TextToolError("The pairing code has six digits.") }
         guard address.contains(":") else { throw TextToolError("Enter the address with its port, as the phone shows it.") }
-        let output = try shellTool(["pair", try Self.endpoint(address, defaultPort: 0), code], timeout: 30)
+        return try pair(address, secret: code)
+    }
+
+    private func pair(_ address: String, secret: String) throws -> String? {
+        let output = try shellTool(["pair", try Self.endpoint(address, defaultPort: 0), secret], timeout: 30)
         guard output.contains("Successfully paired") else { throw TextToolError(Self.firstLine(output, or: "Pairing failed. Check the address and the code.")) }
+        return Self.pairedName(in: output)
+    }
+
+    /// `Successfully paired to 192.168.0.5:37123 [guid=adb-R58N123-aBcDeF]`
+    static func pairedName(in output: String) -> String? {
+        output.firstMatch(of: /\[guid=([A-Za-z0-9._-]+)\]/).map { String($0.output.1) }
+    }
+
+    /// Android phones with Wireless debugging on announce themselves in the network.
+    func wirelessServices() throws -> [WirelessService] {
+        WirelessService.parse(try shellTool(["mdns", "services"], timeout: 10))
+    }
+
+    /// Pairs with the phone that scanned the code. Nil while no phone has.
+    func pair(with code: PairingCode) throws -> PairedPhone? {
+        guard let phone = try wirelessServices().first(where: { $0.isPairing && $0.name == code.name }) else { return nil }
+        return PairedPhone(name: try pair(phone.address, secret: code.password))
+    }
+
+    /// Connects the phones with these names that are in the network and not connected yet.
+    /// `adb` often does this by itself, but not after a connection broke.
+    func connectPaired(_ names: Set<String>) throws {
+        guard !names.isEmpty else { return }
+        let waiting = try wirelessServices().filter { $0.isConnecting && names.contains($0.name) }
+        guard !waiting.isEmpty else { return }
+        let connected = Self.parseDevices(try shellTool(["devices", "-l"], timeout: 20)).map(\.serial)
+        for phone in waiting where !connected.contains(where: { $0 == phone.address || WirelessService.name(inSerial: $0) == phone.name }) {
+            // By name, so it is the same device `adb` would add itself and never shows up twice.
+            _ = try? shellTool(["connect", "\(phone.name).\(WirelessService.connectType)._tcp"], timeout: 10)
+        }
     }
 
     func disconnect(_ serial: String) throws { _ = try shellTool(["disconnect", serial], timeout: 20) }

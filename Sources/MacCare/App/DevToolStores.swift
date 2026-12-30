@@ -22,9 +22,13 @@ final class DevToolStores {
     let identity: IdentityStore
     let flutter = FlutterReleaseStore()
     let flutterCode = FlutterCodeStore()
+    let flutterRun: FlutterRunStore
+    let appShare: AppShareStore
 
     init(settings: SettingsStore, notifications: NotificationService, screenshotFolder: @escaping () -> String) {
         devices = DevicesStore(screenshotFolder: screenshotFolder)
+        flutterRun = FlutterRunStore(devices: devices)
+        appShare = AppShareStore(tunnels: tunnels)
         deviceLog = DeviceLogStore(service: devices.service)
         deviceFiles = DeviceFilesStore(service: devices.service)
         projects = ProjectsStore(settings: settings)

@@ -12,7 +12,19 @@ public enum TunnelEvent: Sendable, Equatable {
 /// Gives a server on this Mac an address on the internet, with Cloudflare's `cloudflared`.
 /// Uses a quick tunnel, which needs no account and gets a new random address every time.
 public struct TunnelClient: Sendable {
+    enum NameState: Equatable {
+        case known, missing
+        /// The network does not let this Mac ask.
+        case unclear
+    }
+
+    /// How long the name of a new link may take to exist before it counts as failed.
+    private static let secondsToWait = 90.0
+    /// Without an answer from the name server, the link is shown after this long.
+    private static let secondsUnclear = 10.0
+
     let executable: String?
+    var nameState: @Sendable (_ host: String) -> NameState = { Self.askNameServer(for: $0) }
 
     public init() { self.init(executable: InstalledTool.path(of: "cloudflared")) }
 
@@ -32,6 +44,8 @@ public struct TunnelClient: Sendable {
                 var address: URL?
                 var isReady = false
                 var problem: String?
+                var naming: Task<Void, Never>?
+                defer { naming?.cancel() }
                 for await event in CommandStream.run(executable, Self.arguments(port: port), endsWithApp: true) {
                     switch event {
                     case let .line(line):
@@ -39,7 +53,13 @@ public struct TunnelClient: Sendable {
                         // The address is printed first. It only works once a connection to Cloudflare is there.
                         if !isReady, let address, line.contains("Registered tunnel connection") {
                             isReady = true
-                            continuation.yield(.ready(address))
+                            naming = Task {
+                                let exists = await waitForName(of: address)
+                                guard !Task.isCancelled else { return }
+                                guard !exists else { continuation.yield(.ready(address)); return }
+                                continuation.yield(.ended("Cloudflare made a link, but it does not work yet. This is a problem at Cloudflare. Try again in a few minutes."))
+                                continuation.finish()
+                            }
                         } else if let text = Self.problem(in: line) {
                             problem = text
                         }
@@ -51,6 +71,32 @@ public struct TunnelClient: Sendable {
             }
             continuation.onTermination = { _ in task.cancel() }
         }
+    }
+
+    /// `cloudflared` reports a new link before its name exists. A phone or browser that opens it too early is told
+    /// that there is no such site and remembers that for a while, so the link is only shown once it works.
+    private func waitForName(of address: URL) async -> Bool {
+        guard let host = address.host() else { return false }
+        let start = Date.now
+        var hasAnswer = false
+        while !Task.isCancelled {
+            let state = (try? await inBackground { [nameState] in nameState(host) }) ?? .unclear
+            let seconds = Date.now.timeIntervalSince(start)
+            if state == .missing { hasAnswer = true }
+            // One question that got lost does not count, only a network that never lets this Mac ask.
+            if state == .known || !hasAnswer && seconds > Self.secondsUnclear { return true }
+            if seconds > Self.secondsToWait { return false }
+            try? await Task.sleep(for: .seconds(1))
+        }
+        return false
+    }
+
+    /// Asks Cloudflare's own name server. The usual one of the network would remember a "no".
+    private static func askNameServer(for host: String) -> NameState {
+        func ask(_ arguments: [String]) -> String? { try? CommandRunner.run("/usr/bin/dig", ["+short", "+time=2", "+tries=1"] + arguments, timeout: 6) }
+        guard let server = ask(["NS", "trycloudflare.com"])?.split(whereSeparator: \.isNewline).first(where: { !$0.hasPrefix(";") }),
+              let answer = ask(["A", host, "@" + server]), !answer.contains(";;") else { return .unclear }
+        return answer.contains { $0.isNumber } ? .known : .missing
     }
 
     /// Development servers such as Vite refuse requests for a name they do not know, so they are asked as `localhost`.

@@ -81,8 +81,8 @@ enum DevToolID: String, HubItem, CaseIterable {
         switch self {
         case .ports: "localhost server kill process qr lan"
         case .toolbox: "json format dart typescript model jwt token base64 url encode timestamp unix hash md5 sha uuid regex"
-        case .devices: "ios simulator android emulator adb apk deep link screenshot phone"
-        case .projects: "git branch repository code terminal flutter release version pubspec apk aab appbundle ipa build sha1 sha256 keystore fingerprint play store asset image icon unused color lottie package pub.dev permission manifest"
+        case .devices: "ios simulator android emulator adb apk deep link screenshot phone wifi wireless pair"
+        case .projects: "git branch repository code terminal flutter release version pubspec apk aab appbundle ipa build sha1 sha256 keystore fingerprint play store asset image icon unused color lottie package pub.dev permission manifest hot reload run share qr download install"
         case .services: "postgres redis mysql brew docker container database start stop"
         case .identity: "git email account github firebase gcloud user work personal"
         case .images: "compress resize webp avif png jpeg icon favicon"
@@ -102,6 +102,8 @@ struct DevToolsView: View {
     @Environment(AwakeStore.self) private var awake
     @Environment(TunnelStore.self) private var tunnels
     @Environment(IdentityStore.self) private var identity
+    @Environment(FlutterRunStore.self) private var run
+    @Environment(AppShareStore.self) private var share
 
     var body: some View {
         HubView(
@@ -129,6 +131,8 @@ struct DevToolsView: View {
     private func badge(_ tool: DevToolID) -> HubBadge? {
         switch tool {
         case .ports where tunnels.count > 0: HubBadge(text: "\(tunnels.count) shared", status: .warning)
+        case .projects where share.isSharing: HubBadge(text: "Sharing", status: .warning)
+        case .projects where run.isActive: HubBadge(text: "Running", status: .good)
         case .identity where identity.mismatchCount > 0: HubBadge(text: "\(identity.mismatchCount) to check", status: .serious)
         case .webhooks where webhooks.isRunning: HubBadge(text: "Listening", status: .good)
         case .awake where awake.isActive: HubBadge(text: "On", status: .good)
